@@ -27,6 +27,21 @@ export default function App() {
     document.querySelector<HTMLLinkElement>('link[rel=canonical]')!.href = paths[lang]
   }, [lang, c])
 
+  // The browser looks for the section in the address before React has drawn it, so ask again.
+  // The font changes the height of the page: wait for it, but not for long, and not if the visitor moved.
+  // On a reload or a step back, the browser restores the scroll position by itself.
+  useEffect(() => {
+    const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
+    if (!location.hash || visit?.type !== 'navigate') return
+    const font = document.fonts.load("1em 'Space Grotesk Variable'").catch(() => [])
+    const limit = new Promise((done) => setTimeout(done, 1500))
+    let left = false
+    Promise.race([font, limit]).then(() => requestAnimationFrame(() => {
+      if (!left && scrollY === 0) location.replace(location.hash)
+    }))
+    return () => { left = true }
+  }, [])
+
   function changeLang(next: Lang) {
     save('lang', next)
     setLang(next)
