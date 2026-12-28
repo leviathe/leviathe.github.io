@@ -1,0 +1,274 @@
+import type { MetricId, SceneId, WordId } from '../sim/types'
+
+export type Lang = 'en' | 'fr'
+export type FigureName = 'ships' | 'tracking' | 'atari' | 'doctor' | 'shell' | 'sudoku'
+
+export const links = {
+  github: 'https://github.com/leviathe',
+  linkedin: 'https://www.linkedin.com/in/paul-pazart/',
+}
+
+/** Projects without a link here are shown as not published. */
+export const repos: Partial<Record<FigureName, string>> = {
+  ships: 'https://github.com/leviathe/kaggle-navire-2025',
+  tracking: 'https://github.com/leviathe/ml-tracking',
+  shell: 'https://github.com/leviathe/42sh',
+  sudoku: 'https://github.com/leviathe/ocr',
+}
+
+interface Project {
+  id: FigureName
+  title: string
+  line: string
+  description: string
+  specs: [label: string, value: string][]
+}
+
+const en = {
+  title: 'Paul Pazart, AI engineer in computer vision and robotics',
+  skip: 'Skip to projects',
+  sections: 'Sections',
+  nav: { projects: 'Projects', experience: 'Experience', skills: 'Skills', contact: 'Contact' },
+  dark: 'Dark',
+  darkLabel: 'Dark theme',
+  hero: {
+    pitch: 'I teach machines to see. Next up, to move.',
+    detail: 'Paul Pazart, AI engineer, now studying mechatronics at UTC. Computer vision and deep learning on one side, robots on the other.',
+    linkedin: 'Message me on LinkedIn',
+    projects: 'See projects',
+    nameLabel: 'Playable name: each letter is a note',
+    note: 'note',
+  },
+  sim: {
+    choose: 'Choose a robot',
+    loading: 'Waking the robots up',
+    failed: 'The robots need WebGL, and this browser has it turned off. The projects below work without it.',
+    scenes: {
+      arm: { name: 'Sorting arm', action: 'Grab / drop', line: 'Fills the cart. The cart empties itself. Nobody has told the arm.' },
+      sub: { name: 'Submarine', action: 'Scan', line: 'Scans every coral on the reef, then checks again, to be sure.' },
+      rover: { name: 'Mars rover', action: 'Drill', line: 'Drills rocks on a planet with excellent parking.' },
+      home: { name: 'Humanoid', action: 'Pick up / drop', line: 'Decades of robotics research, and it does the laundry.' },
+    } as Record<SceneId, { name: string; action: string; line: string }>,
+    metrics: {
+      sorted: 'Objects sorted', load: 'Cart load', angle: 'Base angle', reach: 'Reach',
+      depth: 'Depth', heading: 'Heading', speed: 'Speed', corals: 'Corals scanned', distance: 'Distance',
+      slope: 'Slope', samples: 'Rocks drilled', steps: 'Steps', room: 'Room', laundry: 'Laundry collected',
+      carrying: 'Hands full', status: 'Status',
+    } as Record<MetricId, string>,
+    words: {
+      manual: 'You are driving', picking: 'Picking', placing: 'Placing', emptying: 'Cart emptying', cruising: 'Cruising',
+      scanning: 'Scanning', driving: 'Driving', drilling: 'Drilling', walking: 'Walking', tidying: 'Tidying',
+      kitchen: 'Kitchen', bedroom: 'Bedroom', living: 'Living room', yes: 'Yes', no: 'No',
+    } as Record<WordId, string>,
+    autopilot: 'Autopilot',
+    vision: 'Robot vision',
+    freeze: 'Freeze',
+    driveLabel: 'Drive the robot',
+    moves: { left: 'Turn left', right: 'Turn right', forward: 'Forward', back: 'Back', extend: 'Extend', retract: 'Retract', rise: 'Up', lower: 'Down' },
+    keysLabel: 'Arrow keys drive the robot, space acts, R and F go up and down.',
+    hint: 'Or click the scene and use the arrow keys and space.',
+    hintLift: 'R and F go up and down.',
+  },
+  projects: {
+    heading: 'Things I built, and what they are like to live with',
+    code: 'Code',
+    view: 'View on GitHub',
+    unpublished: 'Not published',
+    items: [
+      {
+        id: 'ships',
+        title: 'Ship recognition',
+        line: 'Tells a destroyer from a fishing boat. Most of the time.',
+        description: 'A convolutional network designed and trained from scratch for a Kaggle competition with 120 teams. Class weights stand up for the ship types that have few images.',
+        specs: [['Accuracy', '79% overall'], ['Weak spot', 'Very small fishing boats (F1 of 45%)'], ['Built with', 'TensorFlow, Keras']],
+      },
+      {
+        id: 'tracking',
+        title: 'Pedestrian tracking',
+        line: 'Remembers who is who in a crowd. Better than I do at parties.',
+        description: 'Gives each person in a video an identity and holds on to it. A Kalman filter guesses where everyone goes next, then box overlap and appearance settle the matter.',
+        specs: [['Input', 'YOLOv5 detections on ADL-Rundle-6'], ['Method', 'Kalman filter, IoU, re-identification'], ['Built with', 'PyTorch, OpenCV, NumPy']],
+      },
+      {
+        id: 'atari',
+        title: 'Atari agent',
+        line: 'Learns Pong by staring at pixels. Nobody told it the rules.',
+        description: 'A Deep Q-Network that sees four stacked frames and scores every possible move. It started on Breakout, then moved to Pong to pick on something its own size.',
+        specs: [['Model', '3 convolution layers, 512 units'], ['Status', 'Still learning'], ['Built with', 'PyTorch, TorchRL, Gymnasium']],
+      },
+      {
+        id: 'doctor',
+        title: 'Multi-agent doctor',
+        line: 'A second opinion, from several agents at once.',
+        description: 'A decentralised group of AI agents reads what someone describes and coordinates to detect a possible disease. Please keep your actual doctor.',
+        specs: [['Built with', 'PyTorch, Hugging Face Transformers']],
+      },
+      {
+        id: 'shell',
+        title: '42sh',
+        line: 'The world had enough shells. We wrote one anyway.',
+        description: 'A POSIX shell in C, by a team of four, with its own lexer, syntax tree, executor and built-in commands.',
+        specs: [['Built with', 'C, Autotools']],
+      },
+      {
+        id: 'sudoku',
+        title: 'Sudoku reader',
+        line: 'Takes the photo, does the sudoku, removes all the fun.',
+        description: 'Finds the grid in a picture, reads the digits, solves the puzzle and displays the answer. A team project at EPITA.',
+        specs: [['Built with', 'C, GTK, Hough transform']],
+      },
+    ] as Project[],
+  },
+  experience: {
+    heading: 'People who trusted me with their computers',
+    items: [
+      { id: 'aubay', period: '2026', role: 'Final-year internship in AI', company: 'Aubay', description: 'I weighed corals without touching them: an image segmentation pipeline estimated their weight, and a model predicted their health from factors such as shading.', tools: 'PyTorch, Transformers, Hugging Face' },
+      { id: 'papernest', period: '2024 to 2025', role: 'QA engineer', company: 'Papernest', description: 'I broke things before users could. End-to-end and regression tests kept legacy applications stable through upgrades and migrations.', tools: 'Cypress, Playwright, TypeScript' },
+      { id: 'epita', period: '2023 to 2024', role: 'Teaching assistant', company: 'EPITA', description: 'I explained pointers to second-year engineering students, wrote course material and led lab sessions.', tools: 'C, Rust, LaTeX' },
+    ],
+  },
+  skills: {
+    heading: 'Skills, with evidence',
+    names: ['Computer vision', 'PyTorch', 'Transformers', 'Reinforcement learning', 'C', 'Rust', 'Automated testing'],
+  },
+  education: {
+    heading: 'Education',
+    items: [
+      { period: '2026 to 2028', degree: 'Master’s degree in mechatronics', school: 'UTC, Compiègne. Part of the Sorbonne University Alliance.' },
+      { period: '2021 to 2026', degree: 'Engineering degree in artificial intelligence', school: 'EPITA, France. Specialised in computer vision.' },
+    ],
+  },
+  contact: { heading: 'Need a pair of eyes?', linkedin: 'Message me on LinkedIn', github: 'Read my code on GitHub' },
+}
+
+export type Content = typeof en
+
+const fr: Content = {
+  title: 'Paul Pazart, ingénieur IA en vision et robotique',
+  skip: 'Aller aux projets',
+  sections: 'Sections',
+  nav: { projects: 'Projets', experience: 'Parcours', skills: 'Savoir-faire', contact: 'Contact' },
+  dark: 'Nuit',
+  darkLabel: 'Thème sombre',
+  hero: {
+    pitch: 'J’apprends aux machines à voir. Et maintenant, à bouger.',
+    detail: 'Paul Pazart, ingénieur IA, en master de mécatronique à l’UTC. Vision par ordinateur et deep learning d’un côté, robots de l’autre.',
+    linkedin: 'M’écrire sur LinkedIn',
+    projects: 'Voir les projets',
+    nameLabel: 'Nom jouable : chaque lettre est une note',
+    note: 'note',
+  },
+  sim: {
+    choose: 'Choisir un robot',
+    loading: 'Réveil des robots',
+    failed: 'Les robots ont besoin de WebGL, désactivé dans ce navigateur. Les projets plus bas s’en passent très bien.',
+    scenes: {
+      arm: { name: 'Bras trieur', action: 'Saisir / lâcher', line: 'Il remplit le chariot. Le chariot se vide tout seul. Personne n’a prévenu le bras.' },
+      sub: { name: 'Sous-marin', action: 'Scanner', line: 'Il scanne tous les coraux du récif, puis recommence, pour être sûr.' },
+      rover: { name: 'Rover martien', action: 'Forer', line: 'Il fore des cailloux sur une planète où l’on se gare facilement.' },
+      home: { name: 'Humanoïde', action: 'Prendre / poser', line: 'Des décennies de recherche en robotique, et il ramasse le linge.' },
+    },
+    metrics: {
+      sorted: 'Objets triés', load: 'Chariot', angle: 'Angle de base', reach: 'Portée',
+      depth: 'Profondeur', heading: 'Cap', speed: 'Vitesse', corals: 'Coraux scannés', distance: 'Distance',
+      slope: 'Pente', samples: 'Roches forées', steps: 'Pas', room: 'Pièce', laundry: 'Linge ramassé',
+      carrying: 'Mains pleines', status: 'État',
+    },
+    words: {
+      manual: 'Vous pilotez', picking: 'Saisie', placing: 'Dépose', emptying: 'Chariot en vidage', cruising: 'En route',
+      scanning: 'Scan', driving: 'En route', drilling: 'Forage', walking: 'En marche', tidying: 'Rangement',
+      kitchen: 'Cuisine', bedroom: 'Chambre', living: 'Salon', yes: 'Oui', no: 'Non',
+    },
+    autopilot: 'Pilote auto',
+    vision: 'Vision robot',
+    freeze: 'Figer',
+    driveLabel: 'Piloter le robot',
+    moves: { left: 'Tourner à gauche', right: 'Tourner à droite', forward: 'Avancer', back: 'Reculer', extend: 'Tendre', retract: 'Replier', rise: 'Monter', lower: 'Descendre' },
+    keysLabel: 'Les flèches pilotent le robot, espace agit, R et F montent et descendent.',
+    hint: 'Ou cliquez sur la scène, puis flèches et espace.',
+    hintLift: 'R et F pour monter et descendre.',
+  },
+  projects: {
+    heading: 'Ce que j’ai construit, et comment ça se comporte',
+    code: 'Code',
+    view: 'Voir sur GitHub',
+    unpublished: 'Non publié',
+    items: [
+      {
+        id: 'ships',
+        title: 'Reconnaissance de navires',
+        line: 'Distingue un destroyer d’un bateau de pêche. La plupart du temps.',
+        description: 'Un réseau convolutif conçu et entraîné de zéro pour une compétition Kaggle à 120 équipes. Des poids de classe défendent les types de navires qui ont peu d’images.',
+        specs: [['Précision', '79 % au global'], ['Point faible', 'Les très petits bateaux de pêche (F1 de 45 %)'], ['Outils', 'TensorFlow, Keras']],
+      },
+      {
+        id: 'tracking',
+        title: 'Suivi de piétons',
+        line: 'Retient qui est qui dans une foule. Mieux que moi en soirée.',
+        description: 'Donne une identité à chaque personne d’une vidéo et ne la lâche plus. Un filtre de Kalman devine où chacun va, puis le recouvrement des cadres et l’apparence tranchent.',
+        specs: [['Entrée', 'Détections YOLOv5 sur ADL-Rundle-6'], ['Méthode', 'Filtre de Kalman, IoU, ré-identification'], ['Outils', 'PyTorch, OpenCV, NumPy']],
+      },
+      {
+        id: 'atari',
+        title: 'Agent Atari',
+        line: 'Apprend Pong en fixant des pixels. Personne ne lui a dit les règles.',
+        description: 'Un Deep Q-Network qui voit quatre images empilées et note chaque coup possible. Il a commencé par Breakout, puis s’en est pris à Pong, plus à sa taille.',
+        specs: [['Modèle', '3 couches de convolution, 512 neurones'], ['État', 'Apprend encore'], ['Outils', 'PyTorch, TorchRL, Gymnasium']],
+      },
+      {
+        id: 'doctor',
+        title: 'Docteur multi-agents',
+        line: 'Un deuxième avis, par plusieurs agents à la fois.',
+        description: 'Un groupe décentralisé d’agents IA lit ce qu’une personne décrit et se coordonne pour détecter une maladie possible. Gardez quand même votre médecin.',
+        specs: [['Outils', 'PyTorch, Hugging Face Transformers']],
+      },
+      {
+        id: 'shell',
+        title: '42sh',
+        line: 'Le monde avait assez de shells. On en a écrit un quand même.',
+        description: 'Un shell POSIX en C, fait à quatre, avec son lexer, son arbre syntaxique, son exécuteur et ses commandes intégrées.',
+        specs: [['Outils', 'C, Autotools']],
+      },
+      {
+        id: 'sudoku',
+        title: 'Lecteur de sudoku',
+        line: 'Prend la photo, fait le sudoku, retire tout le plaisir.',
+        description: 'Trouve la grille dans une image, lit les chiffres, résout le puzzle et affiche la réponse. Un projet d’équipe à l’EPITA.',
+        specs: [['Outils', 'C, GTK, transformée de Hough']],
+      },
+    ],
+  },
+  experience: {
+    heading: 'Ceux qui m’ont confié leurs ordinateurs',
+    items: [
+      { id: 'aubay', period: '2026', role: 'Stage de fin d’études en IA', company: 'Aubay', description: 'J’ai pesé des coraux sans les toucher : un pipeline de segmentation d’images estimait leur poids, et un modèle prédisait leur santé selon des facteurs comme l’ombrage.', tools: 'PyTorch, Transformers, Hugging Face' },
+      { id: 'papernest', period: '2024 à 2025', role: 'Ingénieur QA', company: 'Papernest', description: 'J’ai cassé les choses avant les utilisateurs. Des tests de bout en bout et de régression ont gardé des applications historiques stables pendant les migrations.', tools: 'Cypress, Playwright, TypeScript' },
+      { id: 'epita', period: '2023 à 2024', role: 'Assistant d’enseignement', company: 'EPITA', description: 'J’ai expliqué les pointeurs à des étudiants ingénieurs de deuxième année, écrit des supports de cours et animé des TP.', tools: 'C, Rust, LaTeX' },
+    ],
+  },
+  skills: {
+    heading: 'Savoir-faire, preuves à l’appui',
+    names: ['Vision par ordinateur', 'PyTorch', 'Transformers', 'Apprentissage par renforcement', 'C', 'Rust', 'Tests automatisés'],
+  },
+  education: {
+    heading: 'Formation',
+    items: [
+      { period: '2026 à 2028', degree: 'Master de mécatronique', school: 'UTC, Compiègne. Membre de l’Alliance Sorbonne Université.' },
+      { period: '2021 à 2026', degree: 'Diplôme d’ingénieur en intelligence artificielle', school: 'EPITA, France. Spécialisation en vision par ordinateur.' },
+    ],
+  },
+  contact: { heading: 'Besoin d’une paire d’yeux ?', linkedin: 'M’écrire sur LinkedIn', github: 'Lire mon code sur GitHub' },
+}
+
+export const content: Record<Lang, Content> = { en, fr }
+
+/** Same order as skills.names: ids of the projects and jobs that show each skill. */
+export const proofs = [
+  ['aubay', 'ships', 'tracking', 'sudoku'],
+  ['aubay', 'tracking', 'atari', 'doctor'],
+  ['aubay', 'doctor'],
+  ['atari'],
+  ['shell', 'sudoku', 'epita'],
+  ['epita'],
+  ['papernest'],
+]

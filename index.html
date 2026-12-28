@@ -1,44 +1,25 @@
 <!doctype html>
 <html lang="en">
-
-<head>
+  <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Operator System | AI &amp; Robotics CV</title>
-    <!-- Google Fonts for Space Grotesk -->
-    <link href="https://fonts.googleapis.com" rel="preconnect" />
-    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet" />
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <title>Paul Pazart, AI engineer in computer vision and robotics</title>
+    <meta name="description" content="Paul Pazart is an AI engineer in computer vision, studying mechatronics at UTC. Projects, experience and four robots to drive." />
+    <meta property="og:title" content="Paul Pazart, AI engineer in computer vision and robotics" />
+    <meta property="og:description" content="Projects, experience and four robots to drive." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://leviathe.github.io/" />
+    <meta name="theme-color" content="#dcdedc" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: '#ff5833',
-                        surface: '#0a0a0a',
-                        panel: '#111111',
-                        muted: '#666666',
-                        accent: '#ffffff',
-                    },
-                    fontFamily: {
-                        sans: ['Space Grotesk', 'monospace', 'sans-serif'],
-                        mono: ['Space Grotesk', 'monospace'],
-                    },
-                    borderRadius: {
-                        'custom': '2px',
-                    }
-                }
-            }
-        }
+      // Runs before first paint so a saved dark theme does not flash grey.
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+      } catch { /* storage blocked: keep the default */ }
     </script>
-</head>
-
-<body>
+  </head>
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-</body>
-
+  </body>
 </html>

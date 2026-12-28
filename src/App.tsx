@@ -1,30 +1,60 @@
-import React from 'react';
-import './styles/global.css';
+import { useEffect, useState } from 'react'
+import Header from './components/Header'
+import NameKeys from './components/NameKeys'
+import Simulator from './components/Simulator'
+import Projects from './components/Projects'
+import { Contact, Education, Experience, Skills } from './components/Sections'
+import { content, links, type Lang } from './data/content'
+import { load, save } from './storage'
 
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import Profile from './components/Profile';
-import Experience from './components/Experience';
-import Skills from './components/Skills';
-import Education from './components/Education';
-import Projects from './components/Projects';
-import Footer from './components/Footer';
+function firstLang(): Lang {
+  const saved = load('lang')
+  if (saved === 'en' || saved === 'fr') return saved
+  return navigator.language.startsWith('fr') ? 'fr' : 'en'
+}
 
-const App: React.FC = () => {
+export default function App() {
+  const [lang, setLang] = useState(firstLang)
+  const [paused, setPaused] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const c = content[lang]
+
+  useEffect(() => {
+    document.documentElement.lang = lang
+    document.title = c.title
+  }, [lang, c])
+
+  function changeLang(next: Lang) {
+    save('lang', next)
+    setLang(next)
+  }
+
   return (
-    <div className="font-sans dot-bg">
-      <Navbar />
+    <>
+      <a className="skip" href="#projects">{c.skip}</a>
+      <Header c={c} lang={lang} onLang={changeLang} />
       <main>
-        <Hero />
-        <Profile />
-        <Experience />
-        <Skills />
-        <Education />
-        <Projects />
+        <section className="hero wrap" id="top">
+          <h1 className="sr-only">Paul Pazart</h1>
+          <NameKeys c={c} />
+          <div className="intro">
+            <div>
+              <p className="pitch">{c.hero.pitch}</p>
+              <p className="detail">{c.hero.detail}</p>
+            </div>
+            <p className="actions">
+              <a className="button" href={links.linkedin}>{c.hero.linkedin}</a>
+              <a href="#projects">{c.hero.projects}</a>
+              <a href={links.github}>GitHub</a>
+            </p>
+          </div>
+          <Simulator c={c} lang={lang} paused={paused} onPause={setPaused} />
+        </section>
+        <Projects c={c} paused={paused} />
+        <Experience c={c} />
+        <Skills c={c} />
+        <Education c={c} />
       </main>
-      <Footer />
-    </div>
-  );
-};
-
-export default App;
+      <Contact c={c} paused={paused} />
+    </>
+  )
+}
