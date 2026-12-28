@@ -1,4 +1,4 @@
-// ASCII animations. Each one is a pure function of time that returns a frame
+// ASCII animations. Each one but the eyes is a pure function of time that returns a frame
 // of COLS x ROWS characters, so any screen on the page can play any of them.
 import type { FigureName } from './data/content'
 
@@ -224,24 +224,87 @@ function sudoku(t: number) {
   return print(g)
 }
 
-export const figures: Record<FigureName, Draw> = { ships, tracking, breakout, doctor, shell, sudoku }
+const SHADES = ' .:=+#@'
+const SIDE = 16
+/** A fixed random number from 0 to 1 for each pixel. */
+const noise = (x: number, y: number, seed: number) => {
+  const v = Math.sin(x * 12.9898 + y * 78.233 + seed * 37.719) * 43758.5453
+  return v - Math.floor(v)
+}
+/** Block faces, as shades from 0 to 6. */
+const blocks: [name: string, pixel: (x: number, y: number) => number][] = [
+  ['grass', (x, y) => (y < 3 + Math.floor(noise(x, 0, 1) * 3) ? 5 + Math.round(noise(x, y, 2)) : 1 + Math.floor(noise(x, y, 3) * 3))],
+  ['bricks', (x, y) => (y % 4 === 3 || (x + (Math.floor(y / 4) % 2) * 4) % 8 === 7 ? 1 : 4 + Math.round(noise(x, y, 4)))],
+  ['ore', (x, y) => ([[4, 4], [11, 3], [8, 9], [3, 12], [12, 12]].some(([a, b]) => Math.abs(x - a) + Math.abs(y - b) < 2.5) ? 6 : 2 + Math.round(noise(x, y, 5)))],
+  ['planks', (x, y) => (y % 4 === 3 ? 6 : x === [5, 12, 2, 9][Math.floor(y / 4)] ? 5 : 2 + Math.round(noise(Math.floor(x / 3), y, 6)))],
+]
+
+/** A VQ-VAE: a texture goes in, 16 codebook entries hold it, a texture comes out. */
+function textures(t: number) {
+  const g = blank()
+  const clock = t % 5.5
+  const n = Math.floor(t / 5.5)
+  const [name, pixel] = blocks[n % blocks.length]
+  const coded = Math.min(16, Math.floor(clock * 8))
+  const decoded = Math.min(16, Math.floor((clock - 2) * 8))
+  put(g, 0, 0, name)
+  put(g, 18, 0, 'codebook')
+  put(g, 28, 0, decoded === 16 ? 'close enough' : '')
+  for (let k = 0; k < 16; k++) {
+    const [cx, cy] = [k % 4, Math.floor(k / 4)]
+    const code = Math.floor(noise(cx, cy, n % blocks.length) * 36).toString(36)
+    put(g, 17 + cx * 3, 3 + cy * 4, k < coded ? code : '.')
+    for (let y = cy * 4; y < cy * 4 + 4; y++) for (let x = cx * 4; x < cx * 4 + 4; x++) {
+      const shade = pixel(x, y)
+      // The patch being read is shown inverted.
+      g[y + 1][x] = SHADES[k === coded ? 6 - shade : shade]
+      const wrong = noise(x, y, 9) > 0.9 ? 1 : 0
+      g[y + 1][COLS - SIDE + x] = k < decoded ? SHADES[Math.max(0, shade - wrong)]
+        : noise(x, y, Math.floor(t * 6)) > 0.85 ? '.' : ' '
+    }
+  }
+  return print(g)
+}
+
+export const figures: Record<FigureName, Draw> = { ships, tracking, breakout, textures, doctor, shell, sudoku }
 
 /* ---- Two eyes for the contact section ---- */
 
+const EYES = [10.5, 32.5]
+const EYE_Y = 8.5
+/** What the eyes react to. `target` is a place on the grid, which may be outside it. */
+export const mood = { target: null as { x: number; y: number } | null, happy: false }
+const now = { t: NaN, joy: 0, look: EYES.map(() => ({ x: 0, y: 0 })) }
+
+/** Follows `mood` smoothly. Unlike the others, this one remembers its last frame. */
 export function eyes(t: number) {
   const g = blank()
-  const open = t % 4.2 < 0.16 ? 0.08 : 1
-  const lookX = Math.sin(t * 0.7) * 3.4
-  const lookY = Math.sin(t * 1.1) * 1.2
-  for (const cx of [10.5, 32.5]) {
+  const dt = t - now.t
+  // Drawn as a still when no time has passed, so it goes straight to its goal.
+  const near = dt > 0 ? 1 - Math.exp(-dt * 11) : 1
+  now.t = t
+  now.joy += ((mood.happy ? 1 : 0) - now.joy) * near
+  const open = !mood.happy && now.joy < 0.1 && t % 4.2 < 0.16 ? 0.08 : 1
+  EYES.forEach((cx, i) => {
+    const look = now.look[i]
+    let [goalX, goalY] = [Math.sin(t * 0.7) * 3.4, Math.sin(t * 1.1) * 1.2]
+    if (mood.target) {
+      const [dx, dy] = [mood.target.x - cx, mood.target.y - EYE_Y]
+      const far = Math.max(1, Math.hypot(dx / 4.8, dy / 2.9))
+      ;[goalX, goalY] = [dx / far, dy / far]
+    }
+    look.x += (goalX - look.x) * near
+    look.y += (goalY - look.y) * near
+    // A cheek rises and leaves a smiling arch.
+    const cheek = EYE_Y + 14 - now.joy * 10
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
       const dx = (x - cx) / 9.5
-      const dy = (y - 8.5) / (6 * open)
+      const dy = (y - EYE_Y) / (6 * open)
       const r = dx * dx + dy * dy
-      if (r > 1) continue
-      const pupil = ((x - cx - lookX) / 3.6) ** 2 + ((y - 8.5 - lookY) / 2.2) ** 2
-      g[y][x] = open < 1 ? '=' : pupil < 1 ? '@' : r > 0.76 ? '#' : pupil < 2 ? '+' : '.'
+      if (r > 1 || dx * dx + ((y - cheek) / 6) ** 2 < 1) continue
+      const pupil = ((x - cx - look.x) / 3.6) ** 2 + ((y - EYE_Y - look.y) / 2.2) ** 2
+      g[y][x] = open < 1 ? '=' : now.joy > 0.6 ? '#' : pupil < 1 ? '@' : r > 0.76 ? '#' : pupil < 2 ? '+' : '.'
     }
-  }
+  })
   return print(g)
 }

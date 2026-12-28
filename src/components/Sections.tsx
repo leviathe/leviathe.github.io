@@ -1,5 +1,6 @@
+import { useState, type PointerEvent } from 'react'
 import Screen from './Screen'
-import { eyes } from '../ascii'
+import { COLS, ROWS, eyes, mood } from '../ascii'
 import { links, proofs, type Content } from '../data/content'
 
 export function Hackathons({ c }: { c: Content }) {
@@ -74,9 +75,32 @@ export function Education({ c }: { c: Content }) {
   )
 }
 
+/** The eyes follow the pointer around the footer, and smile when it is on a link. */
+function watch(e: PointerEvent<HTMLElement>) {
+  const pre = e.currentTarget.querySelector('pre')
+  if (!pre) return
+  const text = document.createRange()
+  text.selectNodeContents(pre)
+  const { left, top, width, height } = text.getBoundingClientRect()
+  mood.target = { x: ((e.clientX - left) / width) * COLS - 0.5, y: ((e.clientY - top) / height) * ROWS - 0.5 }
+  mood.happy = !!(e.target as Element).closest('a')
+}
+function relax() {
+  mood.target = null
+  mood.happy = false
+}
+
 export function Contact({ c, paused }: { c: Content; paused: boolean }) {
+  // Someone is here: the eyes react, even when animations are paused.
+  const [visited, setVisited] = useState(false)
   return (
-    <footer className="contact" id="contact">
+    <footer
+      className="contact" id="contact"
+      onPointerMove={(e) => { watch(e); setVisited(true) }}
+      onPointerLeave={() => { relax(); setVisited(false) }}
+      onFocus={(e) => { if (e.target.matches('a:focus-visible')) { mood.happy = true; setVisited(true) } }}
+      onBlur={() => { relax(); setVisited(false) }}
+    >
       <div className="wrap contact-inner">
         <div>
           <h2>{c.contact.heading}</h2>
@@ -85,7 +109,7 @@ export function Contact({ c, paused }: { c: Content; paused: boolean }) {
             <a href={links.github}>{c.contact.github}</a>
           </p>
         </div>
-        <Screen draw={eyes} paused={paused} />
+        <Screen draw={eyes} paused={paused && !visited} />
       </div>
     </footer>
   )

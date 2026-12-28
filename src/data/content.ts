@@ -1,7 +1,7 @@
 import type { MetricId, SceneId, WordId } from '../sim/types'
 
 export type Lang = 'en' | 'fr'
-export type FigureName = 'ships' | 'tracking' | 'breakout' | 'doctor' | 'shell' | 'sudoku'
+export type FigureName = 'ships' | 'tracking' | 'breakout' | 'textures' | 'doctor' | 'shell' | 'sudoku'
 
 export const links = {
   github: 'https://github.com/leviathe',
@@ -98,6 +98,13 @@ const en = {
         specs: [['Model', 'Double DQN, 3 convolution layers, 512 units'], ['Status', 'Still learning'], ['Built with', 'PyTorch, TorchRL, Gymnasium']],
       },
       {
+        id: 'textures',
+        title: 'Minecraft textures',
+        line: 'Draws Minecraft blocks. They come out square, which is a good start.',
+        description: 'A VQ-VAE, an autoencoder that sums up a texture as a few entries from a learned codebook, then draws new ones from them. Based on the paper that introduced the method.',
+        specs: [['Model', 'VQ-VAE'], ['Paper', 'Neural Discrete Representation Learning, DeepMind, 2017']],
+      },
+      {
         id: 'doctor',
         title: 'Multi-agent doctor',
         line: 'A second opinion, from several agents at once.',
@@ -124,7 +131,7 @@ const en = {
     heading: 'Two hackathons, one win',
     items: [
       { period: 'July 2026', title: 'Hackathon at the Assemblée nationale', description: 'My team built an app that analyses survey responses and draws out trends and opinions, so that someone can finally read what everyone answered.' },
-      { period: '2025', title: 'Winner at the Drone Défense Hackathon', description: 'My team won the “Delivering in wartime” challenge, during the Adopt AI summit.' },
+      { period: '24 to 26 November 2025', title: 'Winner at the Drone Defense Hackathon', description: 'My team won the “Deliver in crisis” challenge at the Grand Palais in Paris, during the Adopt AI summit.' },
     ],
   },
   experience: {
@@ -132,7 +139,7 @@ const en = {
     items: [
       { id: 'aubay', period: '2026', role: 'Final-year internship in AI', company: 'Aubay', description: 'I weighed corals without touching them: an image segmentation pipeline estimated their weight, and a model predicted their health from factors such as shading.', tools: 'PyTorch, Transformers, Hugging Face' },
       { id: 'papernest', period: '2024 to 2025', role: 'QA engineer', company: 'Papernest', description: 'I broke things before users could. End-to-end and regression tests kept legacy applications stable through upgrades and migrations.', tools: 'Cypress, Playwright, TypeScript' },
-      { id: 'epita', period: '2023 to 2024', role: 'Teaching assistant', company: 'EPITA', description: 'I explained pointers to second-year engineering students, wrote course material and led lab sessions.', tools: 'C, Rust, LaTeX' },
+      { id: 'epita', period: '2023 to 2024', role: 'Computer lab teaching assistant', company: 'EPITA', description: 'I explained pointers to the students in the years below: C and Rust classes, lab sessions, course material and the exercises to go with them.', tools: 'C, Rust, LaTeX' },
     ],
   },
   skills: {
@@ -225,6 +232,13 @@ const fr: Content = {
         specs: [['Modèle', 'Double DQN, 3 couches de convolution, 512 neurones'], ['État', 'Apprend encore'], ['Outils', 'PyTorch, TorchRL, Gymnasium']],
       },
       {
+        id: 'textures',
+        title: 'Textures Minecraft',
+        line: 'Dessine des blocs de Minecraft. Ils sont carrés, c’est déjà ça.',
+        description: 'Un VQ-VAE, c’est-à-dire un autoencodeur qui résume une texture à quelques entrées d’un dictionnaire appris, puis s’en sert pour en dessiner de nouvelles. Basé sur le papier qui a présenté la méthode.',
+        specs: [['Modèle', 'VQ-VAE'], ['Papier', 'Neural Discrete Representation Learning, DeepMind, 2017']],
+      },
+      {
         id: 'doctor',
         title: 'Docteur multi-agents',
         line: 'Un deuxième avis, par plusieurs agents à la fois.',
@@ -251,7 +265,7 @@ const fr: Content = {
     heading: 'Deux hackathons, une victoire',
     items: [
       { period: 'Juillet 2026', title: 'Hackathon de l’Assemblée nationale', description: 'Mon équipe a créé une application qui analyse les réponses aux sondages et en extrait les tendances et les opinions. Quelqu’un peut enfin lire ce que tout le monde a répondu.' },
-      { period: '2025', title: 'Vainqueur au Drone Défense Hackathon', description: 'Mon équipe a remporté le challenge «\u00a0Livrer en temps de guerre\u00a0», pendant le sommet Adopt AI.' },
+      { period: '24 au 26 novembre 2025', title: 'Vainqueur au Drone Défense Hackathon', description: 'Mon équipe a remporté le challenge «\u00a0Livrer en situation de crise\u00a0» au Grand Palais, à Paris, pendant le sommet Adopt AI.' },
     ],
   },
   experience: {
@@ -259,7 +273,7 @@ const fr: Content = {
     items: [
       { id: 'aubay', period: '2026', role: 'Stage de fin d’études en IA', company: 'Aubay', description: 'J’ai pesé des coraux sans les toucher : un pipeline de segmentation d’images estimait leur poids, et un modèle prédisait leur santé selon des facteurs comme l’ombrage.', tools: 'PyTorch, Transformers, Hugging Face' },
       { id: 'papernest', period: '2024 à 2025', role: 'Ingénieur QA', company: 'Papernest', description: 'J’ai cassé les choses avant les utilisateurs. Des tests de bout en bout et de régression ont gardé des applications historiques stables pendant les migrations.', tools: 'Cypress, Playwright, TypeScript' },
-      { id: 'epita', period: '2023 à 2024', role: 'Assistant d’enseignement', company: 'EPITA', description: 'J’ai expliqué les pointeurs à des étudiants ingénieurs de deuxième année, écrit des supports de cours et animé des TP.', tools: 'C, Rust, LaTeX' },
+      { id: 'epita', period: '2023 à 2024', role: 'Assistant salle machine (ASM)', company: 'EPITA', description: 'J’ai expliqué les pointeurs aux promotions suivantes : cours de C et de Rust, TP, supports de cours et préparation des exercices.', tools: 'C, Rust, LaTeX' },
     ],
   },
   skills: {
@@ -280,7 +294,7 @@ export const content: Record<Lang, Content> = { en, fr }
 
 /** Same order as skills.names: ids of the projects and jobs that show each skill. */
 export const proofs = [
-  ['aubay', 'ships', 'tracking', 'sudoku'],
+  ['aubay', 'ships', 'tracking', 'textures', 'sudoku'],
   ['aubay', 'tracking', 'breakout', 'doctor'],
   ['aubay', 'doctor'],
   ['breakout'],

@@ -129,6 +129,11 @@ h3 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.02em; }
 .project:nth-child(4n + 2) .tile, .project:nth-child(4n + 3) .tile { background: var(--hot); color: #000; }
 .project:nth-child(5) .tile { background: #fff; color: #000; }
 [data-theme='dark'] .project:nth-child(4n + 1):not(:nth-child(5)) .tile, [data-theme='dark'] .project:nth-child(4) .tile { box-shadow: inset 0 0 0 1px var(--line); }
+/* An odd one at the end lies down across both columns. */
+@media (min-width: 48.01rem) {
+  .project:last-child:nth-child(odd) { grid-column: 1 / -1; display: grid; grid-template: repeat(3, auto) 1fr / repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; }
+  .project:last-child:nth-child(odd) .tile { grid-row: 1 / -1; margin-bottom: 0; }
+}
 .project p { max-width: 58ch; text-wrap: pretty; }
 .project .line { margin: 0.35rem 0 0.75rem; font-size: 1.25rem; line-height: 1.35; font-weight: 500; }
 .project:target .tile { outline: 4px solid var(--ink); outline-offset: 4px; }
