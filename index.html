@@ -12,10 +12,13 @@
     <meta name="theme-color" content="#dcdedc" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <script>
-      // Runs before first paint so a saved dark theme does not flash grey.
-      try {
-        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'
-      } catch { /* storage blocked: keep the default */ }
+      // Runs before first paint so a dark theme does not flash grey.
+      let theme = null
+      try { theme = localStorage.getItem('theme') } catch { /* storage blocked: follow the device */ }
+      if (theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.dataset.theme = 'dark'
+        document.querySelector('meta[name="theme-color"]').content = '#000000'
+      }
     </script>
   </head>
   <body>
