@@ -266,7 +266,44 @@ function textures(t: number) {
   return print(g)
 }
 
-export const figures: Record<FigureName, Draw> = { ships, tracking, breakout, textures, doctor, shell, sudoku }
+const CLIPS = ['robots', 'more robots', 'sad robots', 'a dance', 'submarines', 'laundry', 'mars, again', 'cats']
+const VIEWERS = 12
+/** Three hidden tastes per video and per viewer explain how much gets watched, in tenths. */
+const taste = (who: number, seed: number) => [0, 1, 2].map((k) => noise(who, k, seed) * 2 - 1)
+const watched = (viewer: number, clip: number) => {
+  const likes = taste(clip, 21)
+  const match = taste(viewer, 20).reduce((sum, v, k) => sum + v * likes[k], 0)
+  return Math.max(1, Math.min(9, 5 + match * 5.2))
+}
+const seen = (viewer: number, clip: number) => noise(viewer, clip, 22) > 0.55
+
+/** Guesses what one viewer after another would watch, then suggests the best videos. */
+function videos(t: number) {
+  const g = blank()
+  const clock = t % 5
+  const chosen = Math.floor(t / 5) % VIEWERS
+  const guessed = Math.floor((clock - 0.4) * 5)
+  put(g, 5, 1, 'a b c d e f g h')
+  for (let v = 0; v < VIEWERS; v++) {
+    put(g, 0, 3 + v, `${v === chosen ? '>' : ' '}${String(v + 1).padStart(2)}`)
+    CLIPS.forEach((_, f) => {
+      const known = seen(v, f) || (v === chosen && f < guessed)
+      put(g, 5 + f * 2, 3 + v, known ? String(Math.round(watched(v, f))) : v === chosen && f === guessed ? '?' : '.')
+    })
+  }
+  put(g, 24, 1, `viewer ${chosen + 1}`)
+  const best = CLIPS.map((_, f) => f).filter((f) => !seen(chosen, f)).sort((a, b) => watched(chosen, b) - watched(chosen, a)).slice(0, 3)
+  put(g, 24, 3, clock < 2.2 ? 'guessing'.padEnd(8 + (Math.floor(t * 4) % 4), '.') : 'up next')
+  best.forEach((f, i) => {
+    const shown = Math.floor((clock - 2.2 - i * 0.35) * 40)
+    if (shown < 0) return
+    put(g, 24, 5 + i * 4, `${'abcdefgh'[f]}  ${CLIPS[f]}`)
+    put(g, 24, 6 + i * 4, '#'.repeat(Math.min(shown, Math.round(watched(chosen, f) * 2))))
+  })
+  return print(g)
+}
+
+export const figures: Record<FigureName, Draw> = { ships, tracking, breakout, textures, doctor, videos, shell, sudoku }
 
 /* ---- Two eyes for the contact section ---- */
 

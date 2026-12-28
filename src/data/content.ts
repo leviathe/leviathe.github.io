@@ -1,7 +1,7 @@
 import type { MetricId, SceneId, WordId } from '../sim/types'
 
 export type Lang = 'en' | 'fr'
-export type FigureName = 'ships' | 'tracking' | 'breakout' | 'textures' | 'doctor' | 'shell' | 'sudoku'
+export type FigureName = 'ships' | 'tracking' | 'breakout' | 'textures' | 'doctor' | 'videos' | 'shell' | 'sudoku'
 
 export const links = {
   github: 'https://github.com/leviathe',
@@ -12,6 +12,7 @@ export const links = {
 export const repos: Partial<Record<FigureName, string>> = {
   ships: 'https://github.com/leviathe/kaggle-navire-2025',
   tracking: 'https://github.com/leviathe/ml-tracking',
+  videos: 'https://github.com/leviathe/recommender-system-final-project',
   shell: 'https://github.com/leviathe/42sh',
   sudoku: 'https://github.com/leviathe/ocr',
 }
@@ -112,6 +113,13 @@ const en = {
         specs: [['Built with', 'PyTorch, Hugging Face Transformers']],
       },
       {
+        id: 'videos',
+        title: 'Video recommendations',
+        line: 'You liked this project? There are seven others.',
+        description: 'Three ways to guess the next short video someone will watch: from people like them, from what the videos contain, or from a mix of both. In my tests, content alone won. People like them were not much help.',
+        specs: [['Data', 'KuaiRec, short videos'], ['Methods', 'Matrix factorisation (NMF), tag profiles, hybrid'], ['Built with', 'scikit-learn, pandas, NumPy']],
+      },
+      {
         id: 'shell',
         title: '42sh',
         line: 'The world had enough shells. We wrote one anyway.',
@@ -170,7 +178,7 @@ const fr: Content = {
     detail: 'Paul Pazart, ingénieur IA, en master de mécatronique à l’UTC. Vision par ordinateur et deep learning d’un côté, robots de l’autre.',
     linkedin: 'M’écrire sur LinkedIn',
     projects: 'Voir les projets',
-    nameLabel: 'Nom jouable : chaque lettre est une note',
+    nameLabel: 'Nom jouable\u00a0: chaque lettre est une note',
     note: 'note',
   },
   sim: {
@@ -246,6 +254,13 @@ const fr: Content = {
         specs: [['Outils', 'PyTorch, Hugging Face Transformers']],
       },
       {
+        id: 'videos',
+        title: 'Recommandation de vidéos',
+        line: 'Vous avez aimé ce projet\u00a0? Il y en a sept autres.',
+        description: 'Trois façons de deviner la prochaine vidéo courte que quelqu’un regardera\u00a0: d’après les gens qui lui ressemblent, d’après le contenu des vidéos, ou un mélange des deux. Dans mes tests, le contenu seul a gagné. Les gens qui se ressemblent n’ont pas beaucoup aidé.',
+        specs: [['Données', 'KuaiRec, vidéos courtes'], ['Méthodes', 'Factorisation de matrice (NMF), profils par tags, hybride'], ['Outils', 'scikit-learn, pandas, NumPy']],
+      },
+      {
         id: 'shell',
         title: '42sh',
         line: 'Le monde avait assez de shells. On en a écrit un quand même.',
@@ -271,9 +286,9 @@ const fr: Content = {
   experience: {
     heading: 'Ceux qui m’ont confié leurs ordinateurs',
     items: [
-      { id: 'aubay', period: '2026', role: 'Stage de fin d’études en IA', company: 'Aubay', description: 'J’ai pesé des coraux sans les toucher : un pipeline de segmentation d’images estimait leur poids, et un modèle prédisait leur santé selon des facteurs comme l’ombrage.', tools: 'PyTorch, Transformers, Hugging Face' },
+      { id: 'aubay', period: '2026', role: 'Stage de fin d’études en IA', company: 'Aubay', description: 'J’ai pesé des coraux sans les toucher\u00a0: un pipeline de segmentation d’images estimait leur poids, et un modèle prédisait leur santé selon des facteurs comme l’ombrage.', tools: 'PyTorch, Transformers, Hugging Face' },
       { id: 'papernest', period: '2024 à 2025', role: 'Ingénieur QA', company: 'Papernest', description: 'J’ai cassé les choses avant les utilisateurs. Des tests de bout en bout et de régression ont gardé des applications historiques stables pendant les migrations.', tools: 'Cypress, Playwright, TypeScript' },
-      { id: 'epita', period: '2023 à 2024', role: 'Assistant salle machine (ASM)', company: 'EPITA', description: 'J’ai expliqué les pointeurs aux promotions suivantes : cours de C et de Rust, TP, supports de cours et préparation des exercices.', tools: 'C, Rust, LaTeX' },
+      { id: 'epita', period: '2023 à 2024', role: 'Assistant salle machine (ASM)', company: 'EPITA', description: 'J’ai expliqué les pointeurs aux promotions suivantes\u00a0: cours de C et de Rust, TP, supports de cours et préparation des exercices.', tools: 'C, Rust, LaTeX' },
     ],
   },
   skills: {
@@ -287,7 +302,7 @@ const fr: Content = {
       { period: '2021 à 2026', degree: 'Diplôme d’ingénieur en intelligence artificielle', school: 'EPITA, France. Spécialisation en vision par ordinateur.' },
     ],
   },
-  contact: { heading: 'Besoin d’une paire d’yeux ?', linkedin: 'M’écrire sur LinkedIn', github: 'Lire mon code sur GitHub' },
+  contact: { heading: 'Besoin d’une paire d’yeux\u00a0?', linkedin: 'M’écrire sur LinkedIn', github: 'Lire mon code sur GitHub' },
 }
 
 export const content: Record<Lang, Content> = { en, fr }
