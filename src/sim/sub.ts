@@ -69,7 +69,10 @@ export function makeSub(): Sim {
   // Submarine, nose towards +x
   const hull = solid(new THREE.CapsuleGeometry(0.55, 1.3, 10, 32), C.orange)
   hull.rotation.z = Math.PI / 2
-  const propeller = group([-1.35, 0, 0], box(0.06, 0.9, 0.16, C.black), box(0.06, 0.16, 0.9, C.black))
+  // The hub sinks into the tail, so the blades sit right against the hull.
+  const hub = cylinder(0.15, 0.15, 0.24, C.black)
+  hub.rotation.z = Math.PI / 2
+  const propeller = group([-1.23, 0, 0], hub, box(0.06, 0.9, 0.16, C.black), box(0.06, 0.16, 0.9, C.black))
   const glass = ball(0.4, C.black, [0.95, 0.08, 0])
   const beam = new THREE.Mesh(
     new THREE.ConeGeometry(0.9, 2.6, 20, 1, true),

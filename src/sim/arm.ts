@@ -11,9 +11,15 @@ const HOVER = 2
 const EDGE = { left: -6.3, right: 8.1 }
 const MIDDLE = (EDGE.left + EDGE.right) / 2
 const BELT = { z: -2.6, start: -5.85, pick: 0, end: 7.65, top: 1.18, gap: 1.4, speed: 1.3 }
-/** Carts wait in one tunnel, stop by the arm, then leave through the other. */
-const LANE = { z: 2.4, from: -5.1, stop: 1.2, to: 6.9 }
+/** Carts come out of the shed, stop by the arm, then leave through the far tunnel. */
+const LANE = { z: 2.4, from: -5.2, wait: -3.57, stop: 1.2, to: 6.9 }
+/** Deep enough to hide a whole cart at the back: the camera only sees in through the exit. */
+const SHED = { left: EDGE.left, exit: -2.5, back: 1.35, front: 3.45, roof: 1.67 }
 const SWAP = 3.6
+/** The waiting cart sets off this long after the full one. */
+const FOLLOW = 0.5
+/** Seconds for an empty cart to roll from the back of the shed to its exit. */
+const FEED = 2.4
 const CAMERA = -3.4
 const SLOTS = [-0.58, 0, 0.58].flatMap((x) => [-0.33, 0.33].map((z) => [x, z]))
 const CARDBOARD = 0xe0b884
@@ -111,9 +117,11 @@ export function makeArm(): Sim {
     cylinder(0.12, 0.12, 0.12, C.black, [0, 2.0, 0]), lamp, beam))
 
   // Two carts take turns
-  root.add(tunnel(LANE.from, LANE.z, [2.4, 1.6, 2.1], 1), tunnel(LANE.to, LANE.z, [2.4, 1.6, 2.1], -1))
+  root.add(
+    tunnel((SHED.left + SHED.exit) / 2, LANE.z, [SHED.exit - SHED.left, 1.6, 2.1], 1),
+    tunnel(LANE.to, LANE.z, [2.4, 1.6, 2.1], -1))
   let cart = makeCart(LANE.stop)
-  let next = makeCart(LANE.from)
+  let next = makeCart(LANE.wait)
   root.add(cart, next)
 
   // Robot
@@ -145,6 +153,8 @@ export function makeArm(): Sim {
   let sinceSpawn = 0
   /** Seconds into the change of carts, or -1. */
   let swapping = -1
+  /** Seconds into the arrival of the next empty cart, or -1. */
+  let feeding = -1
 
   const tip = () => new THREE.Vector3(reach.value * Math.cos(theta.value), height.value, -reach.value * Math.sin(theta.value))
   const inCart = () => items.filter((i) => i.state === 'cart')
@@ -230,6 +240,7 @@ export function makeArm(): Sim {
   }
 
   const onBelt = (p: THREE.Vector3) => Math.abs(p.z - BELT.z) < 0.6
+  const overShed = (p: THREE.Vector3, margin = 0) => p.x < SHED.exit + margin && p.z > SHED.back - margin && p.z < SHED.front + margin
 
   /** Stops for whatever the arm should take. Cones ride on to the far end. */
   function moveBelt(dt: number) {
@@ -255,25 +266,38 @@ export function makeArm(): Sim {
     slats.forEach((slat, i) => { slat.position.x = EDGE.left + 0.2 + ((i * 0.53 + travel) % (26 * 0.53)) })
   }
 
-  /** The full cart leaves through one tunnel while an empty one comes out of the other. */
-  function moveCarts(dt: number) {
-    if (swapping < 0) return
+  /** An empty cart rolls up from the back of the shed and stops just before the exit. */
+  function feedCart(dt: number) {
+    if (feeding < 0) return
+    feeding += dt
+    roll(next, LANE.from + (LANE.wait - LANE.from) * ease(feeding / FEED))
+    if (feeding >= FEED) feeding = -1
+  }
+
+  /** The full cart leaves through the far tunnel, then the waiting one follows and takes its place. */
+  function swapCarts(dt: number) {
+    if (swapping < 0 || feeding >= 0) return
     swapping += dt
-    const t = clamp(swapping / SWAP, 0, 1)
-    roll(cart, LANE.stop + (LANE.to - LANE.stop) * ease(t))
-    roll(next, LANE.from + (LANE.stop - LANE.from) * ease(t))
-    // Anything dropped in the lane gets pushed along.
-    for (const item of [...items]) {
-      const p = item.mesh.position
-      if (item.state !== 'loose' || Math.abs(p.z - LANE.z) > 1.05) continue
-      for (const c of [cart, next]) if (Math.abs(p.x - c.position.x) < 1.25) p.x = c.position.x + 1.25
-      if (p.x > LANE.to) remove(item)
-    }
-    if (t < 1) return
+    roll(cart, LANE.stop + (LANE.to - LANE.stop) * ease(swapping / SWAP))
+    roll(next, LANE.wait + (LANE.stop - LANE.wait) * ease((swapping - FOLLOW) / SWAP))
+    if (swapping < SWAP + FOLLOW) return
     inCart().forEach(remove)
     ;[cart, next] = [next, cart]
     roll(next, LANE.from)
     swapping = -1
+    feeding = 0
+  }
+
+  /** Anything dropped in the lane slides out of a cart's way. */
+  function clearLane(dt: number) {
+    for (const item of [...items]) {
+      const p = item.mesh.position
+      if (item.state !== 'loose' || p.y > SHED.roof || Math.abs(p.z - LANE.z) > 1.05) continue
+      for (const c of swapping >= 0 ? [cart, next] : [next]) {
+        if (Math.abs(p.x - c.position.x) < 1.25) p.x = toward(p.x, c.position.x + 1.25, dt * 4)
+      }
+      if (p.x > LANE.to) remove(item)
+    }
   }
 
   function pose() {
@@ -293,13 +317,21 @@ export function makeArm(): Sim {
 
   function update(dt: number, input: Input, auto: boolean) {
     moveBelt(dt)
-    moveCarts(dt)
+    feedCart(dt)
+    swapCarts(dt)
+    clearLane(dt)
     if (auto) autopilot(dt)
     else {
+      const before = [theta.value, reach.value, height.value]
       theta.run(-input.turn, dt, -Math.PI, Math.PI)
       height.run(input.lift, dt, 0.27, 2.4)
       const stretch = Math.sqrt((UPPER + FORE - 0.05) ** 2 - (height.value + HAND - SHOULDER) ** 2)
       reach.run(input.drive, dt, 1.3, Math.min(3.7, stretch))
+      // The shed is solid.
+      const at = tip()
+      if (at.y < SHED.roof + 0.3 && overShed(at, 0.35)) {
+        [theta, reach, height].forEach((motor, i) => { motor.value = before[i]; motor.speed = 0 })
+      }
       if (input.act) { if (held) release(); else grab() }
     }
     pause = Math.max(0, pause - dt)
@@ -312,7 +344,7 @@ export function makeArm(): Sim {
       else if (item.state === 'cart') p.copy(item.rest).add(item.off)
       else if (item.state === 'loose') {
         item.fall += dt * 14
-        const floor = onBelt(p) ? BELT.top : 0.25
+        const floor = onBelt(p) ? BELT.top : overShed(p) ? SHED.roof + 0.25 : 0.25
         p.y -= item.fall * dt
         if (p.y < floor) { p.y = floor; item.fall = 0 }
       }
@@ -327,7 +359,7 @@ export function makeArm(): Sim {
 
   const lamps = [
     makeLamp([1.2, 4.2, 0.6], 26, 9), makeLamp([CAMERA, 2, BELT.z + 0.9], 5, 4, 0xff8a5c),
-    makeLamp([LANE.from + 0.5, 1.1, LANE.z], 5, 3.5, 0xff8a5c), makeLamp([LANE.to - 0.5, 1.1, LANE.z], 5, 3.5, 0xff8a5c),
+    makeLamp([SHED.exit - 0.4, 1.3, LANE.z], 5, 3.5, 0xff8a5c), makeLamp([LANE.to - 0.5, 1.1, LANE.z], 5, 3.5, 0xff8a5c),
   ]
   root.add(...lamps)
 

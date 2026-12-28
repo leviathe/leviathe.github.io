@@ -2,6 +2,23 @@ import Screen from './Screen'
 import { eyes } from '../ascii'
 import { links, proofs, type Content } from '../data/content'
 
+export function Hackathons({ c }: { c: Content }) {
+  return (
+    <section className="section wrap" id="hackathons">
+      <h2>{c.hackathons.heading}</h2>
+      {c.hackathons.items.map((item) => (
+        <article className="row" key={item.title}>
+          <p className="quiet">{item.period}</p>
+          <div>
+            <h3>{item.title}</h3>
+            <p>{item.description}</p>
+          </div>
+        </article>
+      ))}
+    </section>
+  )
+}
+
 export function Experience({ c }: { c: Content }) {
   return (
     <section className="section wrap" id="experience">

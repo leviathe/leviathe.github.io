@@ -82,22 +82,75 @@ function tracking(t: number) {
   return print(g)
 }
 
-function pong(t: number) {
-  const g = blank()
-  put(g, 0, 0, '='.repeat(COLS))
-  put(g, 0, ROWS - 1, '='.repeat(COLS))
-  for (let y = 1; y < ROWS - 1; y += 2) put(g, COLS / 2, y, ':')
-  const ballY = (time: number) => 2 + bounce(time * 0.63) * (ROWS - 5)
-  const paddle = (x: number, y: number) => {
-    const top = Math.min(ROWS - 5, Math.max(1, Math.round(y) - 1))
-    for (let i = 0; i < 4; i++) put(g, x, top + i, '#')
+const WALL = { left: 1, top: 4, cols: 7, rows: 4, width: 6 }
+const PADDLE_Y = 16
+const TICK = 1 / 30
+
+/** Plays one whole game in advance, so the animation can stay a function of time. */
+function playBreakout() {
+  const path: [number, number][] = []
+  const catches = [{ at: 0, x: 22 }]
+  /** When each brick breaks. */
+  const broken = Array<number>(WALL.cols * WALL.rows).fill(Infinity)
+  let [x, y, vx, vy] = [22, PADDLE_Y - 1, 0, -11]
+  let left = broken.length
+  const aim = (goalX: number, rows: number) => { vx = Math.max(-20, Math.min(20, ((goalX - x) * 11) / rows)) }
+  aim(16, 8)
+  for (let n = 0; n < 9000; n++) {
+    path.push([x, y])
+    x += vx * TICK
+    y += vy * TICK
+    if (x < 1 || x > COLS - 2) { vx = -vx; x = Math.max(1, Math.min(COLS - 2, x)) }
+    if (y < 2) { vy = -vy; y = 2 }
+    const col = Math.floor((Math.round(x) - WALL.left) / WALL.width)
+    const row = Math.round(y) - WALL.top
+    const brick = row * WALL.cols + col
+    if (row >= 0 && row < WALL.rows && broken[brick] === Infinity) {
+      broken[brick] = n * TICK
+      left--
+      vy = -vy
+    }
+    if (y < PADDLE_Y - 1) continue
+    y = PADDLE_Y - 1
+    vy = -11
+    catches.push({ at: n * TICK, x })
+    if (left < 0) break
+    if (left === 0) {
+      // One empty rally that ends where the next game starts.
+      left = -1
+      aim(22, 2 * (PADDLE_Y - 3))
+      continue
+    }
+    const targets = broken.flatMap((b, k) => (b === Infinity ? [k] : []))
+    const k = targets[(catches.length * 5) % targets.length]
+    aim(WALL.left + ((k % WALL.cols) + 0.5) * WALL.width, PADDLE_Y - 1 - WALL.top - Math.floor(k / WALL.cols))
   }
-  paddle(2, ballY(t))
-  // The agent reacts late. It is still learning.
-  paddle(COLS - 3, ballY(t - 0.45))
+  return { path, catches, broken }
+}
+let game: ReturnType<typeof playBreakout> | undefined
+
+function breakout(t: number) {
+  game ??= playBreakout()
+  const { path, catches, broken } = game
+  const now = t % (path.length * TICK)
+  const g = blank()
+  put(g, 0, 0, `score ${String(broken.filter((b) => b <= now).length).padStart(2, '0')}`)
+  put(g, 0, 1, '='.repeat(COLS))
+  for (let y = 2; y < ROWS; y++) { put(g, 0, y, '|'); put(g, COLS - 1, y, '|') }
+  broken.forEach((b, k) => {
+    const row = Math.floor(k / WALL.cols)
+    if (b > now) put(g, WALL.left + (k % WALL.cols) * WALL.width, WALL.top + row, `[${'#%=-'[row].repeat(4)}]`)
+  })
+  // The paddle slides to where the ball will land, and gets there just in time.
+  const next = catches.findIndex((c) => c.at > now)
+  const to = catches[next] ?? catches[catches.length - 1]
+  const from = catches[next - 1] ?? to
+  const slide = Math.min(1, Math.max(0, (now - from.at) / Math.max(0.01, to.at - from.at) - 0.15) / 0.8)
+  const paddle = from.x + (to.x - from.x) * slide * slide * (3 - 2 * slide)
+  put(g, Math.max(1, Math.min(COLS - 8, paddle - 3)), PADDLE_Y, '#######')
   for (let k = 3; k >= 0; k--) {
-    const time = t - k * 0.09
-    put(g, 4 + bounce(time * 0.8) * (COLS - 9), ballY(time), k ? '.' : 'O')
+    const [x, y] = path[Math.max(0, Math.floor(now / TICK) - k * 3)]
+    put(g, x, y, k ? '.' : 'O')
   }
   return print(g)
 }
@@ -171,7 +224,7 @@ function sudoku(t: number) {
   return print(g)
 }
 
-export const figures: Record<FigureName, Draw> = { ships, tracking, atari: pong, doctor, shell, sudoku }
+export const figures: Record<FigureName, Draw> = { ships, tracking, breakout, doctor, shell, sudoku }
 
 /* ---- Two eyes for the contact section ---- */
 

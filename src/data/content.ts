@@ -1,7 +1,7 @@
 import type { MetricId, SceneId, WordId } from '../sim/types'
 
 export type Lang = 'en' | 'fr'
-export type FigureName = 'ships' | 'tracking' | 'atari' | 'doctor' | 'shell' | 'sudoku'
+export type FigureName = 'ships' | 'tracking' | 'breakout' | 'doctor' | 'shell' | 'sudoku'
 
 export const links = {
   github: 'https://github.com/leviathe',
@@ -91,11 +91,11 @@ const en = {
         specs: [['Input', 'YOLOv5 detections on ADL-Rundle-6'], ['Method', 'Kalman filter, IoU, re-identification'], ['Built with', 'PyTorch, OpenCV, NumPy']],
       },
       {
-        id: 'atari',
-        title: 'Atari agent',
-        line: 'Learns Pong by staring at pixels. Nobody told it the rules.',
-        description: 'A Deep Q-Network that sees four stacked frames and scores every possible move. It started on Breakout, then moved to Pong to pick on something its own size.',
-        specs: [['Model', '3 convolution layers, 512 units'], ['Status', 'Still learning'], ['Built with', 'PyTorch, TorchRL, Gymnasium']],
+        id: 'breakout',
+        title: 'Breakout agent',
+        line: 'Learns Breakout by staring at pixels. Nobody told it the rules.',
+        description: 'A Double Deep Q-Network that sees four stacked frames and scores every possible move. Every brick is a reward, which explains its enthusiasm for demolition.',
+        specs: [['Model', 'Double DQN, 3 convolution layers, 512 units'], ['Status', 'Still learning'], ['Built with', 'PyTorch, TorchRL, Gymnasium']],
       },
       {
         id: 'doctor',
@@ -119,6 +119,13 @@ const en = {
         specs: [['Built with', 'C, GTK, Hough transform']],
       },
     ] as Project[],
+  },
+  hackathons: {
+    heading: 'Two hackathons, one win',
+    items: [
+      { period: 'July 2026', title: 'Hackathon at the Assemblée nationale', description: 'My team built an app that analyses survey responses and draws out trends and opinions, so that someone can finally read what everyone answered.' },
+      { period: '2025', title: 'Winner at the Drone Défense Hackathon', description: 'My team won the “Delivering in wartime” challenge, during the Adopt AI summit.' },
+    ],
   },
   experience: {
     heading: 'People who trusted me with their computers',
@@ -211,11 +218,11 @@ const fr: Content = {
         specs: [['Entrée', 'Détections YOLOv5 sur ADL-Rundle-6'], ['Méthode', 'Filtre de Kalman, IoU, ré-identification'], ['Outils', 'PyTorch, OpenCV, NumPy']],
       },
       {
-        id: 'atari',
-        title: 'Agent Atari',
-        line: 'Apprend Pong en fixant des pixels. Personne ne lui a dit les règles.',
-        description: 'Un Deep Q-Network qui voit quatre images empilées et note chaque coup possible. Il a commencé par Breakout, puis s’en est pris à Pong, plus à sa taille.',
-        specs: [['Modèle', '3 couches de convolution, 512 neurones'], ['État', 'Apprend encore'], ['Outils', 'PyTorch, TorchRL, Gymnasium']],
+        id: 'breakout',
+        title: 'Agent Breakout',
+        line: 'Apprend Breakout en fixant des pixels. Personne ne lui a dit les règles.',
+        description: 'Un Double Deep Q-Network qui voit quatre images empilées et note chaque coup possible. Chaque brique est une récompense, d’où son goût pour la démolition.',
+        specs: [['Modèle', 'Double DQN, 3 couches de convolution, 512 neurones'], ['État', 'Apprend encore'], ['Outils', 'PyTorch, TorchRL, Gymnasium']],
       },
       {
         id: 'doctor',
@@ -238,6 +245,13 @@ const fr: Content = {
         description: 'Trouve la grille dans une image, lit les chiffres, résout le puzzle et affiche la réponse. Un projet d’équipe à l’EPITA.',
         specs: [['Outils', 'C, GTK, transformée de Hough']],
       },
+    ],
+  },
+  hackathons: {
+    heading: 'Deux hackathons, une victoire',
+    items: [
+      { period: 'Juillet 2026', title: 'Hackathon de l’Assemblée nationale', description: 'Mon équipe a créé une application qui analyse les réponses aux sondages et en extrait les tendances et les opinions. Quelqu’un peut enfin lire ce que tout le monde a répondu.' },
+      { period: '2025', title: 'Vainqueur au Drone Défense Hackathon', description: 'Mon équipe a remporté le challenge «\u00a0Livrer en temps de guerre\u00a0», pendant le sommet Adopt AI.' },
     ],
   },
   experience: {
@@ -267,9 +281,9 @@ export const content: Record<Lang, Content> = { en, fr }
 /** Same order as skills.names: ids of the projects and jobs that show each skill. */
 export const proofs = [
   ['aubay', 'ships', 'tracking', 'sudoku'],
-  ['aubay', 'tracking', 'atari', 'doctor'],
+  ['aubay', 'tracking', 'breakout', 'doctor'],
   ['aubay', 'doctor'],
-  ['atari'],
+  ['breakout'],
   ['shell', 'sudoku', 'epita'],
   ['epita'],
   ['papernest'],

@@ -5,7 +5,6 @@ import type { Sim } from './types.ts'
 
 const ROCKS = [[0.7, -4.1], [4.3, -2.6], [4.2, 2.8], [-0.2, 4.2], [-4.5, 3.4], [-5.2, 0.4]]
 const BOULDERS: Circle[] = [[-1.2, 0, 1.35], [2.1, -1.1, 1.25]]
-const CRATERS = [[1.6, 1.9, 1.15], [-2.4, 2.5, 0.85], [4.9, 5, 1]]
 const LANDER: Circle = [-4.5, -4.1, 1.8]
 const DISH: Circle = [-1.7, -5, 0.9]
 const RACK = { x: -3, z: -2 }
@@ -22,12 +21,7 @@ const MARKS = 320
 
 /** Ground height. Low enough for the rover, bumpy enough to tilt it. */
 function ground(x: number, z: number) {
-  let y = 0.16 * Math.sin(x * 0.9 + 1) * Math.cos(z * 0.8) + 0.1 * Math.sin(x * 0.5 - z * 1.1)
-  for (const [cx, cz, r] of CRATERS) {
-    const d = Math.hypot(x - cx, z - cz) / r
-    y += 0.13 * Math.exp(-(((d - 1) / 0.28) ** 2)) - 0.26 * Math.max(0, 1 - d * d)
-  }
-  return y
+  return 0.16 * Math.sin(x * 0.9 + 1) * Math.cos(z * 0.8) + 0.1 * Math.sin(x * 0.5 - z * 1.1)
 }
 
 function makeLand() {

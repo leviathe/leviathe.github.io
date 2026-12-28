@@ -3,7 +3,7 @@ import Header from './components/Header'
 import NameKeys from './components/NameKeys'
 import Simulator from './components/Simulator'
 import Projects from './components/Projects'
-import { Contact, Education, Experience, Skills } from './components/Sections'
+import { Contact, Education, Experience, Hackathons, Skills } from './components/Sections'
 import { content, links, type Lang } from './data/content'
 import { load, save } from './storage'
 
@@ -50,6 +50,7 @@ export default function App() {
           <Simulator c={c} lang={lang} paused={paused} onPause={setPaused} />
         </section>
         <Projects c={c} paused={paused} />
+        <Hackathons c={c} />
         <Experience c={c} />
         <Skills c={c} />
         <Education c={c} />
