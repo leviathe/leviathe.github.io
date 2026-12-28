@@ -9,6 +9,11 @@
     <meta property="og:description" content="Projects, experience and four robots to drive." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://leviathe.github.io/" />
+    <meta property="og:image" content="https://leviathe.github.io/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Paul Pazart. A robot arm sorts objects from a conveyor belt into a cart." />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#dcdedc" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <script>
@@ -20,10 +25,166 @@
         document.querySelector('meta[name="theme-color"]').content = '#000000'
       }
     </script>
-    <script type="module" crossorigin src="/assets/index-D6pprY1G.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-YctWZAit.css">
+    <script type="module" crossorigin src="/assets/index-dwP-iXwk.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/storage-CifBWRdt.js">
+    <link rel="stylesheet" crossorigin href="/assets/storage-CPfdaXN_.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-Bw6Bd2Hy.css">
   </head>
   <body>
     <div id="root"></div>
+    <noscript><main><section class="hero wrap"><h1 class="plain-name">Paul <span>Pazart</span></h1><p class="pitch">I teach machines to see. Next up, to move.</p><p class="detail">Paul Pazart, AI engineer, now studying mechatronics at UTC. Computer vision and deep learning on one side, robots on the other.</p><p class="actions"><a class="button" href="https://www.linkedin.com/in/paul-pazart/">Message me on LinkedIn</a><a href="https://github.com/leviathe">GitHub</a></p><p class="detail">Four robots live here too. They only move with JavaScript.</p></section><section class="section wrap" id="projects"><h2>Things I built, and what they are like to live with</h2><div class="projects"><article class="project" id="ships"><div class="tile"><div class="screen" style="--cols:44"><pre aria-hidden="true">                                            
+   destroyer                                
+   +----------------+                       
+   |         |      |                       
+   |       __|_     |                       
+   |  ____|_o__|__/ |                       
+   |  \  o o o o  / |                       
+   |   \_________/  |                       
+   +----------------+      --~~--      -~~~-
+      -~~~-      --~~--      -~~~-      -~~~
+      fishing boat?                         
+      +----------+                          
+      |    |\    |                          
+      |  __|_\_  |                          
+      |  \____/  |                          
+    -~|~-      -~|~-       -~~~-      -~~~- 
+      +----------+                          
+~--      -~~~-      -~~~-       -~~~-      -</pre></div></div><h3>Ship recognition</h3><p class="line">Tells a destroyer from a fishing boat. Most of the time.</p><p>A convolutional network designed and trained from scratch for a Kaggle competition with 120 teams. Class weights stand up for the ship types that have few images.</p><dl class="specs"><div><dt>Accuracy</dt><dd>79% overall</dd></div><div><dt>Weak spot</dt><dd>Very small fishing boats (F1 of 45%)</dd></div><div><dt>Built with</dt><dd>TensorFlow, Keras</dd></div><div><dt>Code</dt><dd><a href="https://github.com/leviathe/kaggle-navire-2025" aria-label="View on GitHub: Ship recognition">View on GitHub</a></dd></div></dl></article><article class="project" id="tracking"><div class="tile"><div class="screen" style="--cols:44"><pre aria-hidden="true">                                            
+                                id 1        
+                                +-------+   
+                                |   o   |   
+                                |  /|\  |   
+         id 2                   |   |   |   
+         +-------+              |   |\  |   
+         |   o   |              |       |   
+         |  /|\  |   . . . .. . +-------+   
+         id 3|   |                          
+         +-------+                          
+         |   o   |                          
+         |  /|\  |... ..                    
+         |   |   |                          
+         |   |\  |                          
+         |       |                          
+         +-------+. .  . . .  . .           
+                                            </pre></div></div><h3>Pedestrian tracking</h3><p class="line">Remembers who is who in a crowd. Better than I do at parties.</p><p>Gives each person in a video an identity and holds on to it. A Kalman filter guesses where everyone goes next, then box overlap and appearance settle the matter.</p><dl class="specs"><div><dt>Input</dt><dd>YOLOv5 detections on ADL-Rundle-6</dd></div><div><dt>Method</dt><dd>Kalman filter, IoU, re-identification</dd></div><div><dt>Built with</dt><dd>PyTorch, OpenCV, NumPy</dd></div><div><dt>Code</dt><dd><a href="https://github.com/leviathe/ml-tracking" aria-label="View on GitHub: Pedestrian tracking">View on GitHub</a></dd></div></dl></article><article class="project" id="breakout"><div class="tile"><div class="screen" style="--cols:44"><pre aria-hidden="true">score 08                                    
+============================================
+|                                          |
+|                                          |
+|[####][####][####][####][####][####][####]|
+|[%%%%]      [%%%%][%%%%][%%%%][%%%%][%%%%]|
+|            [====][====][====][====][====]|
+|                              [----][----]|
+|                             .            |
+|                               .          |
+|                                          |
+|                                 .        |
+|                                   O      |
+|                                          |
+|                                          |
+|                                          |
+|                                   #######|
+|                                          |</pre></div></div><h3>Breakout agent</h3><p class="line">Learns Breakout by staring at pixels. Nobody told it the rules.</p><p>A Double Deep Q-Network that sees four stacked frames and scores every possible move. Every brick is a reward, which explains its enthusiasm for demolition.</p><dl class="specs"><div><dt>Model</dt><dd>Double DQN, 3 convolution layers, 512 units</dd></div><div><dt>Status</dt><dd>Still learning</dd></div><div><dt>Built with</dt><dd>PyTorch, TorchRL, Gymnasium</dd></div><div><dt>Code</dt><dd>Not published</dd></div></dl></article><article class="project" id="textures"><div class="tile"><div class="screen" style="--cols:44"><pre aria-hidden="true">bricks            codebook                  
+++###++.++#+..:#                            
++++#+++.####:..#             .  .  .        
+###+#++.#++#:::# 7  q  y  . .   ..  .   .   
+............####              ..  .   .     
+###.####+++.+#++                           .
++#+.#+##+++.#+##            .     .     .   
++#+.#####+#.##++ .  .  .  .       .      .  
+................              .       . .   
+#++++++.+##+###.              .        ..  .
+#+##+##.####+##.                   .. . .  .
+##+#+#+.#++++++. .  .  .  .   .             
+................                       .    
++++.+++++##.###+                    .      .
+##+.+++#+##.###+             .   ..   .   . 
+##+.#++++##.++++ .  .  .  .          .    . 
+................              .           . 
+                                            </pre></div></div><h3>Minecraft textures</h3><p class="line">Draws Minecraft blocks. They come out square, which is a good start.</p><p>A VQ-VAE, an autoencoder that sums up a texture as a few entries from a learned codebook, then draws new ones from them. Based on the paper that introduced the method.</p><dl class="specs"><div><dt>Model</dt><dd>VQ-VAE</dd></div><div><dt>Paper</dt><dd>Neural Discrete Representation Learning, DeepMind, 2017</dd></div><div><dt>Code</dt><dd>Not published</dd></div></dl></article><article class="project" id="doctor"><div class="tile"><div class="screen" style="--cols:44"><pre aria-hidden="true">                                            
+                                            
+    .-----.                      .-----.    
+    |(- -)|                      |(- -)|    
+    &#x27;-----&#x27;.                    .&#x27;-----&#x27;    
+            ..                ..            
+              ...  .---.   ...              
+                  /  +  \ .                 
+                 |  +++  |                  
+                  \  +  /                   
+                   &#x27;---&#x27;  .                 
+              ...          ...              
+           *..                ..            
+    .-----..                    ..-----.    
+    |(- -)|                      |(o o)|    
+    &#x27;-----&#x27;                      &#x27;-----&#x27;    
+                                            
+                                            </pre></div></div><h3>Multi-agent doctor</h3><p class="line">A second opinion, from several agents at once.</p><p>A decentralised group of AI agents reads what someone describes and coordinates to detect a possible disease. Please keep your actual doctor.</p><dl class="specs"><div><dt>Built with</dt><dd>PyTorch, Hugging Face Transformers</dd></div><div><dt>Code</dt><dd>Not published</dd></div></dl></article><article class="project" id="videos"><div class="tile"><div class="screen" style="--cols:44"><pre aria-hidden="true">                                            
+     a b c d e f g h    viewer 2            
+                                            
+  1  . . . 6 . . . .    guessing...         
+&gt; 2  2 4 ? . . . . .                        
+  3  . 7 6 . 3 7 4 9                        
+  4  . 7 . 8 1 . . .                        
+  5  4 . 5 . . . 8 .                        
+  6  9 . . . 5 . 3 .                        
+  7  3 1 . . . 4 . .                        
+  8  . . 9 5 . 5 . .                        
+  9  . . . . . 2 . .                        
+ 10  3 . . 6 . 2 . .                        
+ 11  . 9 2 . . 9 . 5                        
+ 12  1 . . . . 9 3 .                        
+                                            
+                                            
+                                            </pre></div></div><h3>Video recommendations</h3><p class="line">You liked this project? There are seven others.</p><p>Three ways to guess the next short video someone will watch: from people like them, from what the videos contain, or from a mix of both. In my tests, content alone won. People like them were not much help.</p><dl class="specs"><div><dt>Data</dt><dd>KuaiRec, short videos</dd></div><div><dt>Methods</dt><dd>Matrix factorisation (NMF), tag profiles, hybrid</dd></div><div><dt>Built with</dt><dd>scikit-learn, pandas, NumPy</dd></div><div><dt>Code</dt><dd><a href="https://github.com/leviathe/recommender-system-final-project" aria-label="View on GitHub: Video recommendations">View on GitHub</a></dd></div></dl></article><article class="project" id="shell"><div class="tile"><div class="screen" style="--cols:44"><pre aria-hidden="true">                                            
+                                            
+  42sh$ echo hello | tr a-z A-Z             
+                                            
+                                            
+               [ pipe ]                     
+              /        \                    
+         [ echo ]     [ tr ]                
+            |          /   \                
+          hello      a-z   A-Z              
+                                            
+                                            
+  HELLO                                     
+                                            
+                                            
+                                            
+                                            
+                                            </pre></div></div><h3>42sh</h3><p class="line">The world had enough shells. We wrote one anyway.</p><p>A POSIX shell in C, by a team of four, with its own lexer, syntax tree, executor and built-in commands.</p><dl class="specs"><div><dt>Built with</dt><dd>C, Autotools</dd></div><div><dt>Code</dt><dd><a href="https://github.com/leviathe/42sh" aria-label="View on GitHub: 42sh">View on GitHub</a></dd></div></dl></article><article class="project" id="sudoku"><div class="tile"><div class="screen" style="--cols:44"><pre aria-hidden="true">                                            
+                                            
+         +-------+-------+-------+          
+         | 5 8 4 | 2 7 1 | 9 6 3 |          
+         | 2 7 1 | 9 6 3 | 5 8 4 |          
+         | . 6 3 | 5 8 4 | 2 ? 1 |          
+         +-------+-------+-------+          
+         | 8 4 2 | 7 1 9 | 6 3 5 |          
+         | 7 1 9 | 6 3 5 | 8 4 2 |          
+         | 6 3 5 | 8 4 2 | 7 1 9 |          
+         +-------+-------+-------+          
+         | 4 . 7 | 1 9 6 | 3 5 . |          
+         | 1 9 6 | 3 5 8 | 4 2 7 |          
+         | 3 5 8 | 4 2 7 | 1 9 6 |          
+         +-------+-------+-------+          
+                                            
+         thinking...                        
+                                            </pre></div></div><h3>Sudoku reader</h3><p class="line">Takes the photo, does the sudoku, removes all the fun.</p><p>Finds the grid in a picture, reads the digits, solves the puzzle and displays the answer. A team project at EPITA.</p><dl class="specs"><div><dt>Built with</dt><dd>C, GTK, Hough transform</dd></div><div><dt>Code</dt><dd><a href="https://github.com/leviathe/ocr" aria-label="View on GitHub: Sudoku reader">View on GitHub</a></dd></div></dl></article></div></section><section class="section wrap" id="hackathons"><h2>Two hackathons, one win</h2><article class="row"><p class="quiet">July 2026</p><div><h3>Hackathon at the Assemblée nationale</h3><p>My team built an app that analyses survey responses and draws out trends and opinions, so that someone can finally read what everyone answered.</p></div></article><article class="row"><p class="quiet">November 2025</p><div><h3>Winner at the Drone Defense Hackathon</h3><p>My team won the “Deliver in crisis” challenge at the Grand Palais in Paris, during the Adopt AI summit.</p></div></article></section><section class="section wrap" id="experience"><h2>People who trusted me with their computers</h2><article class="row" id="aubay"><p class="quiet">2026</p><div><h3>Final-year internship in AI, Aubay</h3><p>I weighed corals without touching them: an image segmentation pipeline estimated their weight, and a model predicted their health from factors such as shading.</p><p class="tools">PyTorch, Transformers, Hugging Face</p></div></article><article class="row" id="papernest"><p class="quiet">2024 to 2025</p><div><h3>QA engineer, Papernest</h3><p>I broke things before users could. End-to-end and regression tests kept legacy applications stable through upgrades and migrations.</p><p class="tools">Cypress, Playwright, TypeScript</p></div></article><article class="row" id="epita"><p class="quiet">2023 to 2024</p><div><h3>Computer lab teaching assistant, EPITA</h3><p>I explained pointers to the students in the years below: C and Rust classes, lab sessions, course material and the exercises to go with them.</p><p class="tools">C, Rust, LaTeX</p></div></article></section><section class="section wrap" id="skills"><h2>Skills, with evidence</h2><dl class="skills"><div><dt>Computer vision</dt><dd><a href="#aubay">Aubay</a><a href="#ships">Ship recognition</a><a href="#tracking">Pedestrian tracking</a><a href="#textures">Minecraft textures</a><a href="#sudoku">Sudoku reader</a></dd></div><div><dt>PyTorch</dt><dd><a href="#aubay">Aubay</a><a href="#tracking">Pedestrian tracking</a><a href="#breakout">Breakout agent</a><a href="#doctor">Multi-agent doctor</a></dd></div><div><dt>Transformers</dt><dd><a href="#aubay">Aubay</a><a href="#doctor">Multi-agent doctor</a></dd></div><div><dt>Reinforcement learning</dt><dd><a href="#breakout">Breakout agent</a></dd></div><div><dt>C</dt><dd><a href="#shell">42sh</a><a href="#sudoku">Sudoku reader</a><a href="#epita">EPITA</a></dd></div><div><dt>Rust</dt><dd><a href="#epita">EPITA</a></dd></div><div><dt>Automated testing</dt><dd><a href="#papernest">Papernest</a></dd></div></dl></section><section class="section wrap" id="education"><h2>Education</h2><article class="row"><p class="quiet">2026 to 2028</p><div><h3>Master’s degree in mechatronics</h3><p>UTC, Compiègne. Part of the Sorbonne University Alliance.</p></div></article><article class="row"><p class="quiet">2021 to 2026</p><div><h3>Engineering degree in artificial intelligence</h3><p>EPITA, France. Specialised in computer vision.</p></div></article></section></main><footer class="contact" id="contact"><div class="wrap contact-inner"><div><h2>Need a pair of eyes?</h2><p class="contact-links"><a href="https://www.linkedin.com/in/paul-pazart/">Message me on LinkedIn</a><a href="https://github.com/leviathe">Read my code on GitHub</a></p></div><div class="screen" style="--cols:44"><pre aria-hidden="true">                                            
+                                            
+                                            
+       ########              ########       
+     ##........##          ##........##     
+   ##............##      ##............##   
+  ##..+++++.......##    ##..+++++.......##  
+  #.++@@@@++.......#    #.++@@@@++.......#  
+  #++@@@@@@@+......#    #++@@@@@@@+......#  
+  #++@@@@@@@+......#    #++@@@@@@@+......#  
+  #.+@@@@@@++......#    #.+@@@@@@++......#  
+  ##.+++++++......##    ##.+++++++......##  
+   ##............##      ##............##   
+     ##........##          ##........##     
+       ########              ########       
+                                            
+                                            
+                                            </pre></div></div></footer></noscript>
   </body>
 </html>
