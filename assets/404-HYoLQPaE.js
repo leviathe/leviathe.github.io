@@ -1,1 +1,0 @@
-import{n as e}from"./storage-CifBWRdt.js";(e(`lang`)??navigator.language).startsWith(`fr`)&&(document.documentElement.lang=`fr`,document.title=`Page introuvable, Paul Pazart`,document.querySelector(`#line`).textContent=`Cette page n’existe pas. Les robots ont cherché.`,document.querySelector(`#home`).textContent=`Retour aux robots`);
