@@ -1,1 +1,0 @@
-import{n as e}from"./storage-Dev11z8s.js";if((e(`lang`)??navigator.language).startsWith(`fr`)){document.documentElement.lang=`fr`,document.title=`Page introuvable, Paul Pazart`,document.querySelector(`#line`).textContent=`Cette page n’existe pas. Les robots ont cherché.`;let e=document.querySelector(`#home`);e.textContent=`Retour aux robots`,e.href=`/fr/`}
