@@ -1,6 +1,10 @@
 import type { MetricId, SceneId, WordId } from '../sim/types'
 
 export type Lang = 'en' | 'fr'
+
+/** Each language has its own address, so search engines can find both. */
+export const paths: Record<Lang, string> = { en: '/', fr: '/fr/' }
+
 export type FigureName = 'ships' | 'tracking' | 'breakout' | 'textures' | 'doctor' | 'videos' | 'shell' | 'sudoku'
 
 export const links = {
@@ -27,6 +31,13 @@ interface Project {
 
 const en = {
   title: 'Paul Pazart, AI engineer in computer vision and robotics',
+  meta: {
+    description: 'Paul Pazart is an AI engineer in computer vision, studying mechatronics at UTC. Projects, experience and four robots to drive.',
+    share: 'Projects, experience and four robots to drive.',
+    image: '/preview.png',
+    imageAlt: 'Paul Pazart. A robot arm sorts objects from a conveyor belt into a cart.',
+  },
+  plain: 'Four robots live here too. They only move with JavaScript.',
   skip: 'Skip to projects',
   sections: 'Sections',
   nav: { projects: 'Projects', experience: 'Experience', skills: 'Skills', contact: 'Contact' },
@@ -169,6 +180,13 @@ export type Content = typeof en
 
 const fr: Content = {
   title: 'Paul Pazart, ingénieur IA en vision et robotique',
+  meta: {
+    description: 'Paul Pazart est ingénieur IA en vision par ordinateur, en master de mécatronique à l’UTC. Projets, parcours et quatre robots à piloter.',
+    share: 'Projets, parcours et quatre robots à piloter.',
+    image: '/preview-fr.png',
+    imageAlt: 'Paul Pazart. Un bras robotique trie des objets d’un tapis roulant vers un chariot.',
+  },
+  plain: 'Quatre robots vivent aussi ici. Ils ne bougent qu’avec JavaScript.',
   skip: 'Aller aux projets',
   sections: 'Sections',
   nav: { projects: 'Projets', experience: 'Parcours', skills: 'Savoir-faire', contact: 'Contact' },

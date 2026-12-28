@@ -4,10 +4,12 @@ import NameKeys from './components/NameKeys'
 import Simulator from './components/Simulator'
 import Projects from './components/Projects'
 import { Contact, Education, Experience, Hackathons, Skills } from './components/Sections'
-import { content, links, type Lang } from './data/content'
+import { content, links, paths, type Lang } from './data/content'
 import { load, save } from './storage'
 
+/** /fr/ is always French. The root follows the last choice, then the browser. */
 function firstLang(): Lang {
+  if (location.pathname.startsWith('/fr')) return 'fr'
   const saved = load('lang')
   if (saved === 'en' || saved === 'fr') return saved
   return navigator.language.startsWith('fr') ? 'fr' : 'en'
@@ -21,6 +23,8 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = lang
     document.title = c.title
+    history.replaceState(null, '', paths[lang] + location.search + location.hash)
+    document.querySelector<HTMLLinkElement>('link[rel=canonical]')!.href = paths[lang]
   }, [lang, c])
 
   function changeLang(next: Lang) {

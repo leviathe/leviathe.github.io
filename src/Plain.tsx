@@ -1,10 +1,11 @@
 import Projects from './components/Projects'
 import { Contact, Education, Experience, Hackathons, Skills } from './components/Sections'
-import { content, links } from './data/content'
+import { content, links, paths, type Lang } from './data/content'
 
 /** The page for readers and robots without JavaScript: all the text, no simulator. */
-export default function Plain() {
-  const c = content.en
+export default function Plain({ lang }: { lang: Lang }) {
+  const c = content[lang]
+  const other = lang === 'en' ? 'fr' : 'en'
   return (
     <>
       <main>
@@ -15,8 +16,9 @@ export default function Plain() {
           <p className="actions">
             <a className="button" href={links.linkedin}>{c.hero.linkedin}</a>
             <a href={links.github}>GitHub</a>
+            <a href={paths[other]} lang={other} hrefLang={other}>{other === 'fr' ? 'Français' : 'English'}</a>
           </p>
-          <p className="detail">Four robots live here too. They only move with JavaScript.</p>
+          <p className="detail">{c.plain}</p>
         </section>
         <Projects c={c} paused />
         <Hackathons c={c} />

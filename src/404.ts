@@ -6,5 +6,7 @@ if ((load('lang') ?? navigator.language).startsWith('fr')) {
   document.documentElement.lang = 'fr'
   document.title = 'Page introuvable, Paul Pazart'
   document.querySelector('#line')!.textContent = 'Cette page n’existe pas. Les robots ont cherché.'
-  document.querySelector('#home')!.textContent = 'Retour aux robots'
+  const home = document.querySelector<HTMLAnchorElement>('#home')!
+  home.textContent = 'Retour aux robots'
+  home.href = '/fr/'
 }

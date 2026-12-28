@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Content, Lang } from '../data/content'
+import { paths, type Content, type Lang } from '../data/content'
 import { forget, load, save } from '../storage'
 
 const device = matchMedia('(prefers-color-scheme: dark)')
@@ -43,9 +43,17 @@ export default function Header({ c, lang, onLang }: Props) {
           {Object.entries(c.nav).map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
         </nav>
         <div className="settings">
-          <button type="button" className="lang" lang={other} onClick={() => onLang(other)}>
+          <a
+            className="lang" href={paths[other]} lang={other} hrefLang={other}
+            onClick={(e) => {
+              // A new tab or window opens the other address as usual.
+              if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+              e.preventDefault()
+              onLang(other)
+            }}
+          >
             {other === 'fr' ? 'Français' : 'English'}
-          </button>
+          </a>
           <button type="button" className="power" role="switch" aria-checked={dark} aria-label={c.darkLabel} onClick={toggle}>
             <span className="power-track" aria-hidden="true"><span className="power-thumb" /></span>
             <span aria-hidden="true">{c.dark}</span>

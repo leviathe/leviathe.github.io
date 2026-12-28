@@ -53,6 +53,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .header nav a { padding-block: 0.6rem; }
 .settings { display: flex; align-items: center; gap: 1.5rem; }
 .lang, .power { min-height: 2.75rem; }
+.lang { display: flex; align-items: center; }
 .power { display: flex; align-items: center; gap: 0.6rem; }
 .power-track { width: 2.75rem; height: 1.5rem; padding: 3px; border: 1px solid var(--quiet); border-radius: 4px; }
 .power-thumb { display: block; width: 1.1rem; height: 100%; background: var(--orange); border-radius: 2px; transition: transform 0.15s; }
