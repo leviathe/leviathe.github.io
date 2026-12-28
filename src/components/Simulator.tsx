@@ -28,7 +28,7 @@ export default function Simulator({ c, lang, paused, onPause }: Props) {
   const stage = useRef<HTMLDivElement>(null)
   const engine = useRef<Engine | null>(null)
   const controls = useRef<Controls>({ auto: true, paused, view: 'model', input: { turn: 0, drive: 0, lift: 0, act: false } })
-  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const [status, setStatus] = useState<'loading' | 'ready' | 'offline' | 'failed'>('loading')
   const [scene, setScene] = useState<SceneId>('arm')
   const [auto, setAuto] = useState(true)
   const [view, setView] = useState<View>('model')
@@ -38,13 +38,13 @@ export default function Simulator({ c, lang, paused, onPause }: Props) {
   // The 3D engine loads after the page, so the text never waits for it.
   useEffect(() => {
     let gone = false
-    import('../sim/engine')
-      .then(({ Engine }) => {
-        if (gone || !canvas.current || !ascii.current) return
+    import('../sim/engine').then(({ Engine }) => {
+      if (gone || !canvas.current || !ascii.current) return
+      try {
         engine.current = new Engine(canvas.current, ascii.current, controls.current, setMetrics)
         setStatus('ready')
-      })
-      .catch(() => { if (!gone) setStatus('failed') })
+      } catch { setStatus('failed') }
+    }, () => { if (!gone) setStatus('offline') })
     return () => {
       gone = true
       engine.current?.dispose()
@@ -139,7 +139,7 @@ export default function Simulator({ c, lang, paused, onPause }: Props) {
       >
         <canvas ref={canvas} aria-hidden="true" />
         <canvas ref={ascii} className="terminal" aria-hidden="true" />
-        {status !== 'ready' && <p className="stage-note">{status === 'failed' ? s.failed : s.loading}</p>}
+        {status !== 'ready' && <p className="stage-note">{s[status]}</p>}
       </div>
 
       <div className="readout">

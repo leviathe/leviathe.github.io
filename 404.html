@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page not found, Paul Pazart</title>
+    <meta name="theme-color" content="#dcdedc" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="stylesheet" href="/src/styles/global.css" />
+    <script>
+      // Same rule as index.html.
+      let theme = null
+      try { theme = localStorage.getItem('theme') } catch { /* storage blocked: follow the device */ }
+      if (theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.dataset.theme = 'dark'
+        document.querySelector('meta[name="theme-color"]').content = '#000000'
+      }
+    </script>
+  </head>
+  <body>
+    <main class="lost wrap">
+      <h1>404</h1>
+      <p class="pitch" id="line">This page does not exist. The robots have looked.</p>
+      <p><a class="button" id="home" href="/">Back to the robots</a></p>
+    </main>
+    <script type="module" src="/src/404.ts"></script>
+  </body>
+</html>

@@ -43,6 +43,7 @@ const en = {
   sim: {
     choose: 'Choose a robot',
     loading: 'Waking the robots up',
+    offline: 'The robots did not finish downloading. Reload the page to give them another chance.',
     failed: 'The robots need WebGL, and this browser has it turned off. The projects below work without it.',
     scenes: {
       arm: { name: 'Sorting arm', action: 'Grab / drop', line: 'Fills one cart after another. Does not do cones.' },
@@ -172,7 +173,7 @@ const fr: Content = {
   sections: 'Sections',
   nav: { projects: 'Projets', experience: 'Parcours', skills: 'Savoir-faire', contact: 'Contact' },
   dark: 'Nuit',
-  darkLabel: 'Thème sombre',
+  darkLabel: 'Nuit, thème sombre',
   hero: {
     pitch: 'J’apprends aux machines à voir. Et maintenant, à bouger.',
     detail: 'Paul Pazart, ingénieur IA, en master de mécatronique à l’UTC. Vision par ordinateur et deep learning d’un côté, robots de l’autre.',
@@ -184,6 +185,7 @@ const fr: Content = {
   sim: {
     choose: 'Choisir un robot',
     loading: 'Réveil des robots',
+    offline: 'Les robots n’ont pas fini de se télécharger. Rechargez la page pour leur laisser une autre chance.',
     failed: 'Les robots ont besoin de WebGL, désactivé dans ce navigateur. Les projets plus bas s’en passent très bien.',
     scenes: {
       arm: { name: 'Bras trieur', action: 'Saisir / lâcher', line: 'Il remplit chariot après chariot. Il ne fait pas les cônes.' },
@@ -223,7 +225,7 @@ const fr: Content = {
         title: 'Reconnaissance de navires',
         line: 'Distingue un destroyer d’un bateau de pêche. La plupart du temps.',
         description: 'Un réseau convolutif conçu et entraîné de zéro pour une compétition Kaggle à 120 équipes. Des poids de classe défendent les types de navires qui ont peu d’images.',
-        specs: [['Précision', '79 % au global'], ['Point faible', 'Les très petits bateaux de pêche (F1 de 45 %)'], ['Outils', 'TensorFlow, Keras']],
+        specs: [['Exactitude', '79\u00a0% au global'], ['Point faible', 'Les très petits bateaux de pêche (F1 de 45\u00a0%)'], ['Outils', 'TensorFlow, Keras']],
       },
       {
         id: 'tracking',

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { COLS, type Draw } from '../ascii'
 
 interface Props {
@@ -16,6 +16,8 @@ const STILL = 5.9
 export default function Screen({ draw, paused, speed = 1 }: Props) {
   const pre = useRef<HTMLPreElement>(null)
   const time = useRef(STILL)
+  // Part of the page itself, for readers without JavaScript.
+  const [still] = useState(() => draw(STILL))
 
   useEffect(() => {
     const el = pre.current
@@ -46,7 +48,7 @@ export default function Screen({ draw, paused, speed = 1 }: Props) {
 
   return (
     <div className="screen" style={{ '--cols': COLS } as React.CSSProperties}>
-      <pre ref={pre} aria-hidden="true" />
+      <pre ref={pre} aria-hidden="true">{still}</pre>
     </div>
   )
 }
