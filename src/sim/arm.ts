@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { C, GLOW_LAYER, Motor, box, clamp, cylinder, ease, freeGeometry, group, mat, solid, tag, toward } from './parts.ts'
+import { C, GLOW_LAYER, Motor, box, clamp, cylinder, ease, freeGeometry, group, lamp as makeLamp, mat, solid, tag, toward } from './parts.ts'
 import type { Input, Sim } from './types.ts'
 
 const UPPER = 2.2
@@ -325,8 +325,14 @@ export function makeArm(): Sim {
   }
   pose()
 
+  const lamps = [
+    makeLamp([1.2, 4.2, 0.6], 26, 9), makeLamp([CAMERA, 2, BELT.z + 0.9], 5, 4, 0xff8a5c),
+    makeLamp([LANE.from + 0.5, 1.1, LANE.z], 5, 3.5, 0xff8a5c), makeLamp([LANE.to - 0.5, 1.1, LANE.z], 5, 3.5, 0xff8a5c),
+  ]
+  root.add(...lamps)
+
   return {
-    root, background: 0xe7e9e7, center: [0.9, 0.55, 0], view: [15.9, 10.8], update,
+    root, lamps, center: [0.9, 0.55, 0], view: [15.9, 10.8], update,
     gaze: () => ({ x: 0, z: 0, yaw: theta.value }),
     metrics: (auto) => [
       { id: 'sorted', value: sorted },

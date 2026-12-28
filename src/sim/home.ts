@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { C, ball, box, clamp, cylinder, ease, group, tag, toward, wrap } from './parts.ts'
+import { C, ball, box, clamp, cylinder, ease, group, lamp, tag, toward, wrap } from './parts.ts'
 import { Mover, type Circle } from './mover.ts'
 import type { Sim, WordId } from './types.ts'
 
@@ -118,8 +118,11 @@ export function makeHome(): Sim {
 
   const room = (): WordId => (mover.z >= 0 ? 'living' : mover.x < 0.3 ? 'kitchen' : 'bedroom')
 
+  const lamps = [lamp([-2.7, 2.5, -2.8], 13, 6.5), lamp([-4.4, 2.3, 2.6], 11, 6.5), lamp([3.7, 2.4, -3], 11, 6.5), lamp([3, 2.8, 2.4], 8, 6)]
+  root.add(...lamps)
+
   return {
-    root, background: 0xe7e9e7, center: [0, 1.15, 0], view: [16.4, 12],
+    root, lamps, center: [0, 1.15, 0], view: [16.4, 12],
     update(dt, input, auto) {
       time += dt
       let { turn, drive, act } = input

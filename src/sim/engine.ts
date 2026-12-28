@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { GLOW_LAYER, freeGeometry } from './parts.ts'
+import { GLOW_LAYER, freeGeometry, toward } from './parts.ts'
 import { Lidar } from './lidar.ts'
 import { Terminal } from './terminal.ts'
 import type { Input, Metric, SceneId, Sim } from './types.ts'
@@ -11,6 +11,9 @@ import { makeHome } from './home.ts'
 
 const makers: Record<SceneId, () => Sim> = { arm: makeArm, sub: makeSub, rover: makeRover, home: makeHome }
 const STEP = 1 / 60
+/** The sun by day, the moon in the dark theme. */
+const DAY = { color: new THREE.Color(0xfff6ea), sun: 2.1, studio: 0.42 }
+const NIGHT = { color: new THREE.Color(0x8fa9ff), sun: 0.75, studio: 0.1 }
 
 export type View = 'model' | 'ascii' | 'lidar'
 export interface Controls { auto: boolean; paused: boolean; view: View; input: Input }
@@ -22,6 +25,9 @@ export class Engine {
   private camera = new THREE.OrthographicCamera()
   private terminal: Terminal
   private drawn: View = 'model'
+  private sun = new THREE.DirectionalLight()
+  /** From 0 in daylight to 1 at night. */
+  private night = 0
   private lidar = new Lidar()
   private sim: Sim | null = null
   private observers: { disconnect(): void }[] = []
@@ -47,10 +53,9 @@ export class Engine {
     // A soft studio around the model, so the clay never falls into flat shade.
     const studio = new THREE.PMREMGenerator(this.renderer)
     this.scene.environment = studio.fromScene(new RoomEnvironment(), 0.04).texture
-    this.scene.environmentIntensity = 0.42
     studio.dispose()
     this.camera.layers.enable(GLOW_LAYER)
-    const sun = new THREE.DirectionalLight(0xfff6ea, 2.1)
+    const { sun } = this
     sun.position.set(3, 14, 8)
     sun.castShadow = true
     sun.shadow.mapSize.set(2048, 2048)
@@ -71,7 +76,30 @@ export class Engine {
       if (entry.isIntersecting) this.frame = requestAnimationFrame(this.tick)
     })
     seen.observe(canvas)
-    this.observers = [size, seen]
+    const theme = new MutationObserver(() => this.matchPage())
+    theme.observe(document.documentElement, { attributeFilter: ['data-theme'] })
+    this.observers = [size, seen, theme]
+    this.night = this.isDark() ? 1 : 0
+    this.matchPage()
+  }
+
+  private isDark() { return document.documentElement.dataset.theme === 'dark' }
+
+  /** The model stands on the page itself, so it shares its background. */
+  private matchPage() {
+    this.scene.background = new THREE.Color(getComputedStyle(document.body).backgroundColor)
+  }
+
+  private light() {
+    const { sun, night } = this
+    sun.color.lerpColors(DAY.color, NIGHT.color, night)
+    sun.intensity = THREE.MathUtils.lerp(DAY.sun, NIGHT.sun, night)
+    this.scene.environmentIntensity = THREE.MathUtils.lerp(DAY.studio, NIGHT.studio, night)
+    for (const lamp of this.sim?.lamps ?? []) {
+      lamp.userData.power ??= lamp.intensity
+      lamp.intensity = lamp.userData.power * night
+      lamp.visible = night > 0
+    }
   }
 
   load(id: SceneId) {
@@ -83,7 +111,7 @@ export class Engine {
     // Start mid-action rather than on an empty stage.
     for (let i = 0; i < 90; i++) this.sim.update(STEP, { turn: 0, drive: 0, lift: 0, act: false }, true)
     this.scene.add(this.sim.root)
-    this.scene.background = new THREE.Color(this.sim.background)
+    this.light()
     this.lastMetrics = 0
     this.resize()
   }
@@ -136,6 +164,11 @@ export class Engine {
         this.lidar.time += STEP
         controls.input.act = false
       }
+    }
+    const goal = this.isDark() ? 1 : 0
+    if (this.night !== goal) {
+      this.night = toward(this.night, goal, elapsed * 2)
+      this.light()
     }
     this.draw()
     if (now - this.lastMetrics > 200) {

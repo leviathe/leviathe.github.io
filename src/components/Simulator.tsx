@@ -114,9 +114,16 @@ export default function Simulator({ c, lang, paused, onPause }: Props) {
     <div className="sim">
       <div className="scenes" role="group" aria-label={s.choose}>
         {scenes.map((id) => (
-          <button key={id} type="button" className="pad" aria-pressed={scene === id} onClick={() => choose(id)}>
+          <button key={id} type="button" aria-pressed={scene === id} onClick={() => choose(id)}>
             {s.scenes[id].name}
           </button>
+        ))}
+      </div>
+
+      <div className="views" role="group" aria-label={s.vision}>
+        <span>{s.vision}</span>
+        {views.map((id) => (
+          <button key={id} type="button" className="pad" aria-pressed={view === id} onClick={() => setView(id)}>{s.views[id]}</button>
         ))}
       </div>
 
@@ -133,13 +140,6 @@ export default function Simulator({ c, lang, paused, onPause }: Props) {
         <canvas ref={canvas} aria-hidden="true" />
         <canvas ref={ascii} className="terminal" aria-hidden="true" />
         {status !== 'ready' && <p className="stage-note">{status === 'failed' ? s.failed : s.loading}</p>}
-      </div>
-
-      <div className="views" role="group" aria-label={s.vision}>
-        <span>{s.vision}</span>
-        {views.map((id) => (
-          <button key={id} type="button" className="pad" aria-pressed={view === id} onClick={() => setView(id)}>{s.views[id]}</button>
-        ))}
       </div>
 
       <div className="readout">

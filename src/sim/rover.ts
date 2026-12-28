@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { C, GLOW_LAYER, ball, box, clamp, cylinder, ease, group, mat, solid, tag, toward } from './parts.ts'
+import { C, GLOW_LAYER, ball, box, clamp, cylinder, ease, group, headlight, lamp, mat, solid, tag, toward } from './parts.ts'
 import { Mover, type Circle } from './mover.ts'
 import type { Sim } from './types.ts'
 
@@ -198,8 +198,13 @@ export function makeRover(): Sim {
     sample.quaternion.slerpQuaternions(upright, lying, t)
   }
 
+  const front = headlight([0.3, 0, 0], 70, 1.7)
+  head.add(front, front.target)
+  const lamps = [front, lamp([RACK.x + 0.4, 2.4, RACK.z + 0.3], 13, 6), lamp([DISH[0] + 0.5, 2.6, DISH[1] + 0.9], 5, 4, 0xff8a5c)]
+  root.add(lamps[1], lamps[2])
+
   return {
-    root, background: 0xf4b59f, center: [0, -0.4, 0], view: [18.3, 12.1],
+    root, lamps, center: [0, -0.4, 0], view: [18.3, 12.1],
     update(dt, input, auto) {
       time += dt
       let { turn, drive, act } = input

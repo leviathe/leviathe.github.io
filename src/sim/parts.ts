@@ -64,6 +64,20 @@ export function freeGeometry(root: THREE.Object3D) {
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 /** Moves a value towards a goal without overshooting. */
 export const toward = (v: number, goal: number, step: number) => v + clamp(goal - v, -step, step)
+/** A warm lamp. Casts no shadow, to stay cheap. */
+export function lamp(at: At, power: number, reach: number, color = 0xffc98a) {
+  const light = new THREE.PointLight(color, power, reach)
+  light.position.set(...at)
+  return light
+}
+/** A headlight shining towards +x and slightly down. Goes inside whatever carries it. */
+export function headlight(at: At, power: number, drop: number) {
+  const light = new THREE.SpotLight(0xfff1d0, power, 11, 0.5, 0.6)
+  light.position.set(...at)
+  light.target.position.set(at[0] + 4, at[1] - drop, at[2])
+  return light
+}
+
 /** Slow start, slow end, for v from 0 to 1. */
 export const ease = (v: number) => { const t = clamp(v, 0, 1); return t * t * (3 - 2 * t) }
 export const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))

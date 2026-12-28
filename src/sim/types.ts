@@ -1,4 +1,4 @@
-import type { Group } from 'three'
+import type { Group, Light } from 'three'
 
 export type SceneId = 'arm' | 'sub' | 'rover' | 'home'
 
@@ -15,7 +15,8 @@ export interface Metric { id: MetricId; value: number | WordId; unit?: string; o
 
 export interface Sim {
   root: Group
-  background: number
+  /** Lit in the dark theme only. */
+  lamps: Light[]
   /** What the camera looks at, and how many world units must fit across and up. */
   center: [number, number, number]
   view: [width: number, height: number]

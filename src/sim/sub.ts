@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { C, GLOW_LAYER, ball, box, clamp, cylinder, group, mat, solid, tag } from './parts.ts'
+import { C, GLOW_LAYER, ball, box, clamp, cylinder, group, headlight, lamp, mat, solid, tag } from './parts.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Mover, type Circle } from './mover.ts'
 import { makeWreck } from './wreck.ts'
@@ -133,8 +133,14 @@ export function makeSub(): Sim {
   let ping = 9
   let rest = 0
 
+  const front = headlight([1.3, 0, 0], 60, 2.4)
+  sub.add(front, front.target)
+  const lamps = [front, lamp([0, 0.6, 1.4], 5, 4), lamp([WRECK[0], 3.4, WRECK[1] + 1.4], 12, 7, 0x4fd8e8), lamp([4, 3, 1.5], 9, 7, 0x4fd8e8)]
+  sub.add(lamps[1])
+  root.add(lamps[2], lamps[3])
+
   return {
-    root, background: 0x143a44, center: [0, 0.6, 0], view: [18.3, 12.2],
+    root, lamps, center: [0, 0.6, 0], view: [18.3, 12.2],
     update(dt, input, auto) {
       time += dt
       let { turn, drive, lift, act } = input
