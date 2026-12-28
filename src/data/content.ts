@@ -152,7 +152,7 @@ const en = {
     heading: 'Two hackathons, one win',
     items: [
       { period: 'July 2026', title: 'Hackathon at the Assemblée nationale', description: 'My team built an app that analyses survey responses and draws out trends and opinions, so that someone can finally read what everyone answered.' },
-      { period: 'November 2025', title: 'Winner at the Drone Defense Hackathon', description: 'My team won the “Deliver in crisis” challenge at the Grand Palais in Paris, during the Adopt AI summit.' },
+      { period: 'November 2025', title: 'Winner at the Drone Defense Hackathon', description: 'My team won the “Deliver in crisis” challenge at the Grand Palais in Paris, during the Adopt AI summit. Our supply drones plan their own route in jammed areas, without GPS or internet. Think Uber Eats, but on the front line.' },
     ],
   },
   experience: {
@@ -302,7 +302,7 @@ const fr: Content = {
     heading: 'Deux hackathons, une victoire',
     items: [
       { period: 'Juillet 2026', title: 'Hackathon de l’Assemblée nationale', description: 'Mon équipe a créé une application qui analyse les réponses aux sondages et en extrait les tendances et les opinions. Quelqu’un peut enfin lire ce que tout le monde a répondu.' },
-      { period: 'Novembre 2025', title: 'Vainqueur au Drone Défense Hackathon', description: 'Mon équipe a remporté le challenge «\u00a0Livrer en situation de crise\u00a0» au Grand Palais, à Paris, pendant le sommet Adopt AI.' },
+      { period: 'Novembre 2025', title: 'Vainqueur au Drone Défense Hackathon', description: 'Mon équipe a remporté le challenge «\u00a0Livrer en situation de crise\u00a0» au Grand Palais, à Paris, pendant le sommet Adopt AI. Nos drones de ravitaillement planifient seuls leur route en zone brouillée, sans GPS ni internet. Un Uber Eats, mais sur le front.' },
     ],
   },
   experience: {
