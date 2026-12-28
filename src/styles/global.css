@@ -95,9 +95,12 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 .stage { grid-area: stage; position: relative; min-height: 32rem; overflow: hidden; background: #000; border-radius: 6px; cursor: pointer; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stage pre { display: none; position: absolute; inset: 0; overflow: hidden; font-family: var(--mono); line-height: 1; color: var(--hot); background: #000; user-select: none; }
-.stage.vision pre { display: block; }
+.stage .terminal { display: none; }
+.stage.ascii .terminal { display: block; }
 .stage-note { position: absolute; inset: auto 1.25rem 1.25rem; max-width: 40ch; color: #fff; }
+
+.views { grid-area: stage; place-self: end start; z-index: 1; display: flex; align-items: center; gap: 0.4rem; margin: 0.75rem; padding: 0.35rem 0.35rem 0.35rem 0.75rem; font-size: 0.9375rem; background: var(--body); border-radius: 8px; }
+.views span { margin-right: 0.35rem; }
 
 .readout { grid-area: readout; }
 .about { min-height: 3.9em; font-size: 1.125rem; line-height: 1.3; font-weight: 500; text-wrap: pretty; }
@@ -107,7 +110,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .metrics dd { font: 1rem/1.4 var(--mono); text-align: right; }
 
 .deck { grid-area: deck; display: grid; gap: 0.75rem; }
-.switches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.switches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
 .switches .pad { font-size: 0.9375rem; }
 .drive { display: grid; grid-template: '. up . rise' auto 'left down right lower' auto 'act act act act' auto / 1fr 1fr 1fr 1fr; gap: 0.4rem 0.5rem; }
 .drive .pad { touch-action: none; user-select: none; -webkit-touch-callout: none; }
@@ -164,9 +167,12 @@ h3 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.02em; }
   .header nav a { padding-block: 0.7rem; font-size: 1rem; }
   .keys { display: flex; font-size: 27cqi; }
   .keys + .keys { margin-left: -0.05em; }
-  .sim { grid-template: 'scenes' auto 'stage' auto 'deck' auto 'readout' auto / minmax(0, 1fr); margin-inline: -0.5rem; padding: 0.6rem; gap: 0.75rem; }
+  .sim { grid-template: 'scenes' auto 'stage' auto 'views' auto 'deck' auto 'readout' auto / minmax(0, 1fr); margin-inline: -0.5rem; padding: 0.6rem; gap: 0.75rem; }
   .scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stage { aspect-ratio: 1 / 0.8; }
+  .views { grid-area: views; place-self: auto; margin: 0; padding: 0; }
+  .views .pad { flex: 1; }
+  .views span { margin-right: 0.5rem; }
   .drive .pad { min-height: 3.25rem; }
   .hint { display: none; }
   .about { min-height: 0; }

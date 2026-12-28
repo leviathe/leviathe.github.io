@@ -1,5 +1,8 @@
 import * as THREE from 'three'
-import { freeGeometry } from './parts.ts'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { GLOW_LAYER, freeGeometry } from './parts.ts'
+import { Lidar } from './lidar.ts'
+import { Terminal } from './terminal.ts'
 import type { Input, Metric, SceneId, Sim } from './types.ts'
 import { makeArm } from './arm.ts'
 import { makeSub } from './sub.ts'
@@ -7,19 +10,19 @@ import { makeRover } from './rover.ts'
 import { makeHome } from './home.ts'
 
 const makers: Record<SceneId, () => Sim> = { arm: makeArm, sub: makeSub, rover: makeRover, home: makeHome }
-const RAMP = ' .:-=+*#%@'
-const COLUMNS = 104
 const STEP = 1 / 60
 
-export interface Controls { auto: boolean; paused: boolean; vision: boolean; input: Input }
+export type View = 'model' | 'ascii' | 'lidar'
+export interface Controls { auto: boolean; paused: boolean; view: View; input: Input }
 
 /** Runs one scene at a time in the given canvas. Reads `controls` every frame. */
 export class Engine {
   private renderer: THREE.WebGLRenderer
   private scene = new THREE.Scene()
   private camera = new THREE.OrthographicCamera()
-  private small = new THREE.WebGLRenderTarget(1, 1)
-  private pixels = new Uint8Array(4)
+  private terminal: Terminal
+  private drawn: View = 'model'
+  private lidar = new Lidar()
   private sim: Sim | null = null
   private observers: { disconnect(): void }[] = []
   private frame = 0
@@ -28,25 +31,38 @@ export class Engine {
   private lastMetrics = 0
   private lastVision = 0
   private canvas: HTMLCanvasElement
-  private ascii: HTMLPreElement
   private controls: Controls
   private onMetrics: (m: Metric[]) => void
 
-  constructor(canvas: HTMLCanvasElement, ascii: HTMLPreElement, controls: Controls, onMetrics: (m: Metric[]) => void) {
+  constructor(canvas: HTMLCanvasElement, text: HTMLCanvasElement, controls: Controls, onMetrics: (m: Metric[]) => void) {
     this.canvas = canvas
-    this.ascii = ascii
+    this.terminal = new Terminal(text)
     this.controls = controls
     this.onMetrics = onMetrics
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+    this.renderer.toneMapping = THREE.NeutralToneMapping
     this.renderer.shadowMap.enabled = true
-    const sun = new THREE.DirectionalLight(0xffffff, 2.3)
+    this.renderer.shadowMap.type = THREE.VSMShadowMap
+    // A soft studio around the model, so the clay never falls into flat shade.
+    const studio = new THREE.PMREMGenerator(this.renderer)
+    this.scene.environment = studio.fromScene(new RoomEnvironment(), 0.04).texture
+    this.scene.environmentIntensity = 0.42
+    studio.dispose()
+    this.camera.layers.enable(GLOW_LAYER)
+    const sun = new THREE.DirectionalLight(0xfff6ea, 2.1)
     sun.position.set(3, 14, 8)
     sun.castShadow = true
     sun.shadow.mapSize.set(2048, 2048)
-    sun.shadow.normalBias = 0.03
+    sun.shadow.normalBias = 0.04
+    sun.shadow.bias = -0.0005
+    sun.shadow.radius = 7
+    sun.shadow.blurSamples = 16
     Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 35 })
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0xb5b9b6, 1.9), sun)
+    this.scene.add(sun)
+
+    // The text grid depends on the font, which may arrive later.
+    document.fonts.load('10px "Departure Mono"').then(() => this.resize(), () => {})
 
     const size = new ResizeObserver(() => this.resize())
     size.observe(canvas.parentElement!)
@@ -84,42 +100,25 @@ export class Engine {
     this.camera.lookAt(x, y, z)
     this.camera.updateProjectionMatrix()
     this.renderer.setSize(w, h, false)
-    const font = w / COLUMNS / 0.637
-    const rows = Math.max(1, Math.floor(h / font))
-    this.ascii.style.fontSize = `${font}px`
-    this.small.setSize(COLUMNS, rows)
-    this.pixels = new Uint8Array(COLUMNS * rows * 4)
+    this.terminal.resize(w, h)
     this.draw(true)
   }
 
   private draw(force = false) {
-    if (!this.controls.vision) {
-      this.renderer.render(this.scene, this.camera)
-      return
+    const { view } = this.controls
+    if (!this.sim) return
+    if (view === 'lidar') {
+      if (this.drawn !== view) this.lidar.wake()
+      this.lidar.render(this.renderer, this.scene, this.camera, this.sim)
+    } else if (view === 'model') this.renderer.render(this.scene, this.camera)
+    else {
+      // Text needs fewer frames, and looks more like a terminal for it.
+      const now = performance.now()
+      if (!force && this.drawn === view && now - this.lastVision < 60) return
+      this.lastVision = now
+      this.terminal.render(this.renderer, this.scene, this.camera, this.sim)
     }
-    const now = performance.now()
-    if (!force && now - this.lastVision < 60) return
-    this.lastVision = now
-    const { width, height } = this.small
-    const background = this.scene.background
-    this.scene.background = null
-    this.renderer.setRenderTarget(this.small)
-    this.renderer.clear()
-    this.renderer.render(this.scene, this.camera)
-    this.renderer.readRenderTargetPixels(this.small, 0, 0, width, height, this.pixels)
-    this.renderer.setRenderTarget(null)
-    this.scene.background = background
-    let text = ''
-    for (let row = height - 1; row >= 0; row--) {
-      for (let col = 0; col < width; col++) {
-        const i = (row * width + col) * 4
-        const [r, g, b] = [this.pixels[i], this.pixels[i + 1], this.pixels[i + 2]]
-        const light = ((0.3 * r + 0.55 * g + 0.15 * b) / 255) ** 0.6
-        text += RAMP[Math.min(RAMP.length - 1, Math.floor(light * RAMP.length))]
-      }
-      text += '\n'
-    }
-    this.ascii.textContent = text
+    this.drawn = view
   }
 
   private tick = (now: number) => {
@@ -134,6 +133,7 @@ export class Engine {
       while (this.lag >= STEP) {
         this.lag -= STEP
         sim.update(STEP, controls.input, controls.auto)
+        this.lidar.time += STEP
         controls.input.act = false
       }
     }
@@ -148,7 +148,9 @@ export class Engine {
     cancelAnimationFrame(this.frame)
     this.observers.forEach((o) => o.disconnect())
     if (this.sim) freeGeometry(this.sim.root)
-    this.small.dispose()
+    this.terminal.dispose()
+    this.scene.environment?.dispose()
+    this.lidar.dispose()
     this.renderer.dispose()
   }
 }

@@ -9,7 +9,7 @@ export type MetricId =
   | 'sorted' | 'load' | 'angle' | 'reach' | 'depth' | 'heading' | 'speed' | 'corals'
   | 'distance' | 'slope' | 'samples' | 'steps' | 'room' | 'laundry' | 'carrying' | 'status'
 export type WordId =
-  | 'manual' | 'picking' | 'placing' | 'emptying' | 'cruising' | 'scanning' | 'driving' | 'drilling'
+  | 'manual' | 'picking' | 'placing' | 'swapping' | 'cruising' | 'scanning' | 'driving' | 'drilling' | 'storing' | 'returning'
   | 'walking' | 'tidying' | 'kitchen' | 'bedroom' | 'living' | 'yes' | 'no'
 export interface Metric { id: MetricId; value: number | WordId; unit?: string; of?: number }
 
@@ -21,4 +21,6 @@ export interface Sim {
   view: [width: number, height: number]
   update(dt: number, input: Input, auto: boolean): void
   metrics(auto: boolean): Metric[]
+  /** Where the robot stands and looks. Yaw 0 faces +x. */
+  gaze(): { x: number; z: number; yaw: number }
 }

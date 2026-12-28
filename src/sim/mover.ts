@@ -1,9 +1,7 @@
-import { clamp } from './parts.ts'
+import { clamp, wrap } from './parts.ts'
 
 export type Circle = [x: number, z: number, radius: number]
 interface Options { limitX: number; limitZ: number; speed: number; turn: number; obstacles?: Circle[] }
-
-const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 
 /** Something that turns and drives on the ground plane. Heading 0 faces +x. */
 export class Mover {
@@ -11,13 +9,16 @@ export class Mover {
   z = 0
   heading = 0
   speed = 0
+  /** Turning speed. Positive turns left. */
+  spin = 0
   distance = 0
   options: Options
   constructor(options: Options) { this.options = options }
 
   step(dt: number, turn: number, drive: number) {
     const { limitX, limitZ, obstacles = [] } = this.options
-    this.heading -= turn * this.options.turn * dt
+    this.spin += (-turn * this.options.turn - this.spin) * Math.min(1, dt * 9)
+    this.heading += this.spin * dt
     this.speed += (drive * this.options.speed - this.speed) * Math.min(1, dt * 5)
     const [oldX, oldZ] = [this.x, this.z]
     this.x += Math.cos(this.heading) * this.speed * dt

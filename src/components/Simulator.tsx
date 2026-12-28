@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import type { Controls, Engine } from '../sim/engine'
+import type { Controls, Engine, View } from '../sim/engine'
 import type { Metric, SceneId } from '../sim/types'
 import type { Content, Lang } from '../data/content'
 
 type Axis = 'turn' | 'drive' | 'lift'
 type Move = [axis: Axis, direction: 1 | -1]
 
+const views: View[] = ['model', 'ascii', 'lidar']
 const scenes: SceneId[] = ['arm', 'sub', 'rover', 'home']
 /** Only these scenes can move up and down. */
 const lifts: SceneId[] = ['arm', 'sub']
@@ -23,14 +24,14 @@ interface Props { c: Content; lang: Lang; paused: boolean; onPause: (paused: boo
 
 export default function Simulator({ c, lang, paused, onPause }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const ascii = useRef<HTMLPreElement>(null)
+  const ascii = useRef<HTMLCanvasElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const engine = useRef<Engine | null>(null)
-  const controls = useRef<Controls>({ auto: true, paused, vision: false, input: { turn: 0, drive: 0, lift: 0, act: false } })
+  const controls = useRef<Controls>({ auto: true, paused, view: 'model', input: { turn: 0, drive: 0, lift: 0, act: false } })
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [scene, setScene] = useState<SceneId>('arm')
   const [auto, setAuto] = useState(true)
-  const [vision, setVision] = useState(false)
+  const [view, setView] = useState<View>('model')
   const [metrics, setMetrics] = useState<Metric[]>([])
   const s = c.sim
 
@@ -52,7 +53,7 @@ export default function Simulator({ c, lang, paused, onPause }: Props) {
   }, [])
 
   useEffect(() => { if (status === 'ready') engine.current?.load(scene) }, [status, scene])
-  useEffect(() => { Object.assign(controls.current, { auto, paused, vision }) }, [auto, paused, vision])
+  useEffect(() => { Object.assign(controls.current, { auto, paused, view }) }, [auto, paused, view])
 
   function stop() { Object.assign(controls.current.input, { turn: 0, drive: 0, lift: 0 }) }
   function takeControl() {
@@ -121,7 +122,7 @@ export default function Simulator({ c, lang, paused, onPause }: Props) {
 
       <div
         ref={stage}
-        className={vision ? 'stage vision' : 'stage'}
+        className={`stage ${view}`}
         tabIndex={0}
         role="application"
         aria-label={`${s.scenes[scene].name}. ${s.keysLabel}`}
@@ -130,8 +131,15 @@ export default function Simulator({ c, lang, paused, onPause }: Props) {
         onBlur={stop}
       >
         <canvas ref={canvas} aria-hidden="true" />
-        <pre ref={ascii} aria-hidden="true" />
+        <canvas ref={ascii} className="terminal" aria-hidden="true" />
         {status !== 'ready' && <p className="stage-note">{status === 'failed' ? s.failed : s.loading}</p>}
+      </div>
+
+      <div className="views" role="group" aria-label={s.vision}>
+        <span>{s.vision}</span>
+        {views.map((id) => (
+          <button key={id} type="button" className="pad" aria-pressed={view === id} onClick={() => setView(id)}>{s.views[id]}</button>
+        ))}
       </div>
 
       <div className="readout">
@@ -155,7 +163,6 @@ export default function Simulator({ c, lang, paused, onPause }: Props) {
           >
             {s.autopilot}
           </button>
-          <button type="button" className="pad" aria-pressed={vision} onClick={() => setVision(!vision)}>{s.vision}</button>
           <button type="button" className="pad" aria-pressed={paused} onClick={() => onPause(!paused)}>{s.freeze}</button>
         </div>
         <div className="drive" role="group" aria-label={s.driveLabel}>

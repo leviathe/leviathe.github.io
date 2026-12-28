@@ -1,59 +1,125 @@
 import * as THREE from 'three'
-import { C, box, clamp, cylinder, group, solid, toward } from './parts.ts'
+import { C, GLOW_LAYER, Motor, box, clamp, cylinder, ease, freeGeometry, group, mat, solid, tag, toward } from './parts.ts'
 import type { Input, Sim } from './types.ts'
 
 const UPPER = 2.2
 const FORE = 2
 const HAND = 0.7
 const SHOULDER = 1
-const HOVER = 2.15
-const BELT = { z: -2.6, start: -5.6, end: 0, top: 1.18 }
-const CART = { x: 2.9, z: 0.7 }
-const SLOTS = [-1.5, -0.95, -0.4].flatMap((x) => [-0.36, 0.36].map((z) => [x, z]))
+const HOVER = 2
+/** Floor edges along the belt and the cart lane. */
+const EDGE = { left: -6.3, right: 8.1 }
+const MIDDLE = (EDGE.left + EDGE.right) / 2
+const BELT = { z: -2.6, start: -5.85, pick: 0, end: 7.65, top: 1.18, gap: 1.4, speed: 1.3 }
+/** Carts wait in one tunnel, stop by the arm, then leave through the other. */
+const LANE = { z: 2.4, from: -5.1, stop: 1.2, to: 6.9 }
+const SWAP = 3.6
+const CAMERA = -3.4
+const SLOTS = [-0.58, 0, 0.58].flatMap((x) => [-0.33, 0.33].map((z) => [x, z]))
+const CARDBOARD = 0xe0b884
 /** Distance from the gripper tip down to the middle of what it holds. */
-const HANG = 0.26
+const HANG = 0.02
+const WHEEL = 0.24
+/** Pause while the jaws open or close. */
+const JAWS = 0.28
 
-interface Item { mesh: THREE.Object3D; state: 'belt' | 'held' | 'cart' | 'loose' }
+/** `half` is half its width, `off` how far it still has to slide into place. */
+interface Item { mesh: THREE.Object3D; cone: boolean; half: number; off: THREE.Vector3; rest: THREE.Vector3; fall: number; state: 'belt' | 'held' | 'cart' | 'loose' }
+
+/** A box open at the bottom and on one side, big enough to hide what goes in. */
+function tunnel(x: number, z: number, [w, h, d]: [number, number, number], opening: 1 | -1, floor = 0) {
+  return group([x, floor, z],
+    box(w, 0.14, d, C.white, [0, h, 0]),
+    box(w, h, 0.12, C.white, [0, h / 2, d / 2 - 0.06]),
+    box(w, h, 0.12, C.white, [0, h / 2, 0.06 - d / 2]),
+    box(0.12, h, d, C.white, [-opening * (w / 2 - 0.06), h / 2, 0]),
+    box(0.16, 0.2, d + 0.06, C.orange, [opening * (w / 2 - 0.08), h, 0]))
+}
+
+function makeCart(x: number) {
+  const cart = group([x, 0, LANE.z],
+    box(1.9, 0.12, 1.6, C.orange, [0, 0.6, 0]),
+    box(1.9, 0.35, 0.08, C.orange, [0, 0.8, -0.78]),
+    box(1.9, 0.35, 0.08, C.orange, [0, 0.8, 0.78]),
+    box(0.08, 0.35, 1.6, C.orange, [-0.93, 0.8, 0]),
+    box(0.08, 0.35, 1.6, C.orange, [0.93, 0.8, 0]),
+    box(1.7, 0.24, 1.2, C.dark, [0, 0.4, 0]),
+    box(0.1, 0.12, 0.7, C.white, [0.88, 0.42, 0]))
+  for (const wx of [-0.6, 0.6]) for (const wz of [-0.65, 0.65]) {
+    const tyre = cylinder(WHEEL, WHEEL, 0.14, C.black)
+    tyre.rotation.x = Math.PI / 2
+    cart.add(group([wx, WHEEL, wz], tyre, box(0.34, 0.07, 0.17, C.grey)))
+  }
+  return tag('helper', cart)
+}
+/** Moves a cart along its lane, wheels turning. */
+function roll(cart: THREE.Group, x: number) {
+  cart.position.x = x
+  for (const part of cart.children) if (part instanceof THREE.Group) part.rotation.z = -x / WHEEL
+}
+
+const cone = (color: number, at?: [number, number, number]) => solid(new THREE.ConeGeometry(0.32, 0.5, 32), color, at)
+
+/** Everything that only stands there. */
+function workshop() {
+  const g = tag('ground', group([0, 0, 0]))
+  // Floor markings: the cart lane, its stop, the robot's safety circle
+  for (const z of [-1, 1]) g.add(box(9.6, 0.02, 0.07, C.white, [0.9, 0.01, LANE.z + z]))
+  for (const x of [-1.15, 1.15]) g.add(box(0.09, 0.03, 1.7, C.orange, [LANE.stop + x, 0.015, LANE.z]))
+  g.add(cylinder(1.36, 1.36, 0.02, C.orange, [0, 0.01, 0], 48), cylinder(1.26, 1.26, 0.03, C.grey, [0, 0.015, 0], 48))
+
+  // Deliveries
+  g.add(tag('rock', group([0, 0, 0],
+    box(1.7, 0.07, 1.5, CARDBOARD, [-4.8, 0.2, -0.4]),
+    ...[-0.6, 0, 0.6].map((z) => box(1.7, 0.16, 0.16, CARDBOARD, [-4.8, 0.08, z - 0.4])),
+    box(0.78, 0.6, 0.66, CARDBOARD, [-5.2, 0.54, -0.6]),
+    box(0.78, 0.6, 0.66, C.white, [-4.38, 0.54, -0.3]),
+    box(0.62, 0.45, 0.55, CARDBOARD, [-5.15, 1.07, -0.55]))))
+  return g
+}
 
 export function makeArm(): Sim {
   const root = group([0, 0, 0])
-  root.add(box(14.4, 0.3, 7.4, C.grey, [0.9, -0.15, 0]))
+  const length = EDGE.right - EDGE.left
+  root.add(tag('ground', box(length, 0.3, 7.4, C.grey, [MIDDLE, -0.15, 0])), workshop())
 
-  // Conveyor
+  // Conveyor, from one edge of the floor to the other
   const slats: THREE.Object3D[] = []
-  root.add(box(6.6, 0.22, 1.1, C.dark, [-2.6, 0.78, BELT.z]))
-  for (const x of [-5.4, -2.6, 0.2]) root.add(box(0.2, 0.68, 0.9, C.white, [x, 0.34, BELT.z]))
-  for (let i = 0; i < 13; i++) {
+  root.add(
+    box(length - 0.1, 0.22, 1.1, C.dark, [MIDDLE, 0.78, BELT.z]),
+    tunnel(EDGE.left + 0.5, BELT.z, [1, 0.95, 1.3], 1, 0.7),
+    tunnel(EDGE.right - 0.5, BELT.z, [1, 0.95, 1.3], -1, 0.7))
+  for (let i = 0; i < 6; i++) root.add(box(0.2, 0.68, 0.9, C.white, [EDGE.left + 0.4 + (i * (length - 0.8)) / 5, 0.34, BELT.z]))
+  for (let i = 0; i < 26; i++) {
     const slat = box(0.07, 0.03, 1, C.grey, [0, 0.9, BELT.z])
     slats.push(slat)
     root.add(slat)
   }
 
-  // Cart. The bed tips around its far edge.
-  const bed = group([0.95, 0.6, 0],
-    box(1.9, 0.12, 1.6, C.orange, [-0.95, 0, 0]),
-    box(1.9, 0.35, 0.08, C.orange, [-0.95, 0.2, -0.78]),
-    box(1.9, 0.35, 0.08, C.orange, [-0.95, 0.2, 0.78]),
-    box(0.08, 0.35, 1.6, C.orange, [-1.9, 0.2, 0]))
-  const cart = group([CART.x, 0, CART.z], bed, box(1.6, 0.22, 1.2, C.dark, [0, 0.38, 0]))
-  for (const x of [-0.6, 0.6]) for (const z of [-0.65, 0.65]) {
-    const wheel = cylinder(0.24, 0.24, 0.14, C.black, [x, 0.24, z])
-    wheel.rotation.x = Math.PI / 2
-    cart.add(wheel)
-  }
-  root.add(cart)
-  root.add(
-    box(1.3, 0.1, 2, C.dark, [7.1, 0.05, CART.z]),
-    box(0.1, 0.9, 2, C.white, [7.75, 0.45, CART.z]),
-    box(1.3, 0.9, 0.1, C.white, [7.1, 0.45, CART.z - 1]),
-    box(1.3, 0.5, 0.1, C.white, [7.1, 0.25, CART.z + 1]),
-  )
+  // Inspection camera above the belt. Its lamp turns orange for objects to take.
+  const lamp = cylinder(0.1, 0.1, 0.1, C.white, [0, 2.62, 0])
+  const beam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.1, 0.5, 1.1, 32, 1, true),
+    new THREE.MeshBasicMaterial({ color: C.orange, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }))
+  beam.position.y = 1.46
+  beam.layers.set(GLOW_LAYER)
+  root.add(group([CAMERA, 0, BELT.z],
+    box(0.16, 2.4, 0.16, C.dark, [0, 1.2, -0.72]),
+    box(0.16, 2.4, 0.16, C.dark, [0, 1.2, 0.72]),
+    box(0.2, 0.16, 1.6, C.dark, [0, 2.4, 0]),
+    box(0.4, 0.34, 0.4, C.white, [0, 2.2, 0]),
+    cylinder(0.12, 0.12, 0.12, C.black, [0, 2.0, 0]), lamp, beam))
+
+  // Two carts take turns
+  root.add(tunnel(LANE.from, LANE.z, [2.4, 1.6, 2.1], 1), tunnel(LANE.to, LANE.z, [2.4, 1.6, 2.1], -1))
+  let cart = makeCart(LANE.stop)
+  let next = makeCart(LANE.from)
+  root.add(cart, next)
 
   // Robot
-  const fingers = [box(0.08, 0.34, 0.2, C.black), box(0.08, 0.34, 0.2, C.black)]
-  const wrist = group([FORE, 0, 0],
-    cylinder(0.16, 0.16, 0.36, C.white, [0, -0.18, 0]),
-    box(0.62, 0.1, 0.26, C.dark, [0, -0.38, 0]), ...fingers)
+  const fingers = [box(0.07, 0.36, 0.2, C.black), box(0.07, 0.36, 0.2, C.black)]
+  const hand = group([0, 0, 0], cylinder(0.12, 0.12, 0.14, C.dark, [0, -0.31, 0]), box(1.04, 0.1, 0.22, C.dark, [0, -0.4, 0]), ...fingers)
+  const wrist = group([FORE, 0, 0], cylinder(0.17, 0.17, 0.32, C.white, [0, -0.14, 0]), hand)
   const joint = (r: number, w: number, color: number) => {
     const c = cylinder(r, r, w, color)
     c.rotation.x = Math.PI / 2
@@ -62,35 +128,42 @@ export function makeArm(): Sim {
   const elbow = group([UPPER, 0, 0], joint(0.27, 0.56, C.dark), box(FORE, 0.28, 0.28, C.white, [FORE / 2, 0, 0]), wrist)
   const shoulder = group([0, SHOULDER, 0], joint(0.36, 0.7, C.dark), box(UPPER, 0.4, 0.4, C.orange, [UPPER / 2, 0, 0]), elbow)
   const base = group([0, 0, 0], cylinder(0.5, 0.62, 0.7, C.orange, [0, 0.45, 0]), shoulder)
-  root.add(cylinder(0.85, 0.95, 0.2, C.dark, [0, 0.1, 0]), base)
+  root.add(tag('robot', group([0, 0, 0], cylinder(0.85, 0.95, 0.2, C.dark, [0, 0.1, 0]), base)))
 
   // Gripper position, in cylindrical coordinates around the base
-  let theta = 0.9
-  let reach = 2.6
-  let height = HOVER
-  let grip = 1
+  const theta = new Motor(0.9, 2.5, 7)
+  const reach = new Motor(2.6, 2, 7)
+  const height = new Motor(HOVER, 2.6, 10)
+  /** Half the opening between the jaws. */
+  let gap = 0.45
+  let pause = 0
   let held: Item | null = null
   let items: Item[] = []
   let sorted = 0
   let spawned = 0
   let travel = 0
-  let dumping = -1
+  let sinceSpawn = 0
+  /** Seconds into the change of carts, or -1. */
+  let swapping = -1
 
-  const tip = () => new THREE.Vector3(reach * Math.cos(theta), height, -reach * Math.sin(theta))
+  const tip = () => new THREE.Vector3(reach.value * Math.cos(theta.value), height.value, -reach.value * Math.sin(theta.value))
   const inCart = () => items.filter((i) => i.state === 'cart')
 
-  function spawn() {
+  function spawn(x: number) {
     const n = spawned++
+    const isCone = n % 3 === 2
+    // Past the arm, only cones are left.
+    if (x > BELT.pick && !isCone) return
     const color = [C.orange, C.white, C.black, C.white][n % 4]
-    const mesh = n % 3 === 0 ? box(0.5, 0.5, 0.5, color)
-      : n % 3 === 1 ? cylinder(0.27, 0.27, 0.5, color)
-        : solid(new THREE.ConeGeometry(0.32, 0.5, 6), color)
-    mesh.position.set(BELT.start, BELT.top, BELT.z)
-    root.add(mesh)
-    items.push({ mesh, state: 'belt' })
+    const mesh = isCone ? cone(color)
+      : n % 3 === 0 ? box(0.5, 0.5, 0.5, color) : cylinder(0.27, 0.27, 0.5, color)
+    mesh.position.set(x, BELT.top, BELT.z)
+    root.add(tag(isCone ? 'done' : 'target', mesh))
+    const half = isCone ? 0.19 : n % 3 === 0 ? 0.25 : 0.27
+    items.push({ mesh, cone: isCone, half, off: new THREE.Vector3(), rest: new THREE.Vector3(), fall: 0, state: 'belt' })
   }
   function remove(item: Item) {
-    item.mesh.traverse((o) => { if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) o.geometry.dispose() })
+    freeGeometry(item.mesh)
     item.mesh.removeFromParent()
     items = items.filter((i) => i !== item)
   }
@@ -102,131 +175,165 @@ export function makeArm(): Sim {
       && Math.abs(i.mesh.position.y + HANG - at.y) < 0.4)
     if (!near) return
     near.state = 'held'
+    near.off.copy(near.mesh.position).sub(at).setY(near.mesh.position.y + HANG - at.y)
     held = near
+    pause = JAWS
   }
   function release() {
     if (!held) return
     const at = tip()
     const load = inCart().length
-    const overCart = dumping < 0 && Math.abs(at.x - CART.x) < 1.1 && Math.abs(at.z - CART.z) < 0.9
+    const overCart = swapping < 0 && Math.abs(at.x - LANE.stop) < 1.1 && Math.abs(at.z - LANE.z) < 0.9
     if (overCart && load < SLOTS.length) {
       const [x, z] = SLOTS[load]
-      bed.add(held.mesh)
-      held.mesh.position.set(x, 0.32, z)
+      held.off.copy(held.mesh.position).sub(cart.position).sub(held.rest.set(x, 0.92, z))
+      cart.add(tag('done', held.mesh))
       held.state = 'cart'
       sorted++
-      if (load + 1 === SLOTS.length) dumping = 0
+      if (load + 1 === SLOTS.length) swapping = 0
     } else {
       held.state = 'loose'
+      held.fall = 0
       const loose = items.filter((i) => i.state === 'loose')
       if (loose.length > 5) remove(loose[0])
     }
     held = null
+    pause = JAWS
   }
 
   /** Lifts, swings over, then comes down. True once it has arrived. */
   function goTo(x: number, z: number, y: number, dt: number) {
     const goalTheta = Math.atan2(-z, x)
     const goalReach = Math.hypot(x, z)
-    const aligned = Math.abs(goalTheta - theta) < 0.01 && Math.abs(goalReach - reach) < 0.02
-    if (!aligned) {
-      height = toward(height, HOVER, dt * 3)
-      if (height > HOVER - 0.1) {
-        theta = toward(theta, goalTheta, dt * 1.9)
-        reach = toward(reach, goalReach, dt * 1.9)
-      }
+    if (goalTheta !== theta.value || goalReach !== reach.value) {
+      height.to(HOVER, dt)
+      if (height.value > HOVER - 0.35) {
+        theta.to(goalTheta, dt)
+        reach.to(goalReach, dt)
+      } else theta.speed = reach.speed = 0
       return false
     }
-    height = toward(height, y, dt * 2.4)
-    return Math.abs(height - y) < 0.01
+    height.to(y, dt)
+    return height.value === y
   }
 
   function autopilot(dt: number) {
+    if (pause > 0) return
     if (held) {
       const [x, z] = SLOTS[Math.min(inCart().length, SLOTS.length - 1)]
-      if (dumping >= 0) { goTo(CART.x, CART.z, HOVER, dt); return }
-      if (goTo(CART.x + 0.95 + x, CART.z + z, 0.92 + HANG, dt)) release()
+      if (swapping >= 0) { goTo(LANE.stop, LANE.z, HOVER, dt); return }
+      if (goTo(LANE.stop + x, LANE.z + z, 0.92 + HANG, dt)) release()
       return
     }
-    const ready = items.some((i) => i.state === 'belt' && i.mesh.position.x > BELT.end - 0.01)
-    if (goTo(BELT.end, BELT.z, ready ? BELT.top + HANG : HOVER, dt) && ready) grab()
+    const ready = items.some((i) => i.state === 'belt' && !i.cone && Math.abs(i.mesh.position.x - BELT.pick) < 0.01)
+    if (goTo(BELT.pick, BELT.z, ready ? BELT.top + HANG : HOVER, dt) && ready) grab()
   }
 
+  const onBelt = (p: THREE.Vector3) => Math.abs(p.z - BELT.z) < 0.6
+
+  /** Stops for whatever the arm should take. Cones ride on to the far end. */
   function moveBelt(dt: number) {
-    let limit = BELT.end
-    let moving = false
-    let last = Infinity
+    let step = dt * BELT.speed
+    let seen: Item | undefined
     for (const item of items) {
       if (item.state !== 'belt') continue
-      const p = item.mesh.position
-      const next = Math.min(limit, p.x + dt * 1.3)
-      if (next > p.x) moving = true
-      p.x = Math.max(p.x, next)
-      limit = p.x - 1.1
-      last = p.x
+      const { x } = item.mesh.position
+      if (!item.cone && x <= BELT.pick) step = Math.min(step, BELT.pick - x)
+      if (Math.abs(x - CAMERA) < 0.5) seen = item
     }
-    if (last === Infinity || last > BELT.start + 1.3) spawn()
-    if (moving) travel += dt * 1.3
-    slats.forEach((slat, i) => { slat.position.x = -5.8 + ((i * 0.5 + travel) % 6.4) })
+    beam.visible = !!seen
+    lamp.material = mat(seen && !seen.cone ? C.orange : C.white)
+    for (const item of [...items]) {
+      const p = item.mesh.position
+      if (item.state !== 'belt' && !(item.state === 'loose' && onBelt(p))) continue
+      p.x += step
+      if (p.x > BELT.end) remove(item)
+    }
+    travel += step
+    sinceSpawn += step
+    if (sinceSpawn >= BELT.gap) { sinceSpawn -= BELT.gap; spawn(BELT.start) }
+    slats.forEach((slat, i) => { slat.position.x = EDGE.left + 0.2 + ((i * 0.53 + travel) % (26 * 0.53)) })
   }
 
-  /** The full cart drives off, tips its load into the bin and comes back. */
-  function moveCart(dt: number) {
-    if (dumping < 0) return
-    dumping += dt
-    const t = dumping
-    const out = t < 3.6 ? clamp(t / 1.5, 0, 1) : 1 - clamp((t - 3.6) / 1.5, 0, 1)
-    cart.position.x = CART.x + 2.3 * out * out * (3 - 2 * out)
-    bed.rotation.z = -1.05 * (t < 3 ? clamp((t - 1.5) / 0.7, 0, 1) : 1 - clamp((t - 3) / 0.6, 0, 1))
-    if (t > 1.9) for (const item of inCart()) {
-      item.mesh.position.x += dt * 2.6
-      if (item.mesh.position.x > 0.75) remove(item)
+  /** The full cart leaves through one tunnel while an empty one comes out of the other. */
+  function moveCarts(dt: number) {
+    if (swapping < 0) return
+    swapping += dt
+    const t = clamp(swapping / SWAP, 0, 1)
+    roll(cart, LANE.stop + (LANE.to - LANE.stop) * ease(t))
+    roll(next, LANE.from + (LANE.stop - LANE.from) * ease(t))
+    // Anything dropped in the lane gets pushed along.
+    for (const item of [...items]) {
+      const p = item.mesh.position
+      if (item.state !== 'loose' || Math.abs(p.z - LANE.z) > 1.05) continue
+      for (const c of [cart, next]) if (Math.abs(p.x - c.position.x) < 1.25) p.x = c.position.x + 1.25
+      if (p.x > LANE.to) remove(item)
     }
-    if (t > 5.1 && inCart().length === 0) { dumping = -1; bed.rotation.z = 0; cart.position.x = CART.x }
+    if (t < 1) return
+    inCart().forEach(remove)
+    ;[cart, next] = [next, cart]
+    roll(next, LANE.from)
+    swapping = -1
   }
 
   function pose() {
-    const dy = height + HAND - SHOULDER
-    const d = clamp(Math.hypot(reach, dy), 0.4, UPPER + FORE - 0.01)
-    const lift = Math.atan2(dy, reach) + Math.acos(clamp((UPPER ** 2 + d ** 2 - FORE ** 2) / (2 * UPPER * d), -1, 1))
+    const dy = height.value + HAND - SHOULDER
+    const d = clamp(Math.hypot(reach.value, dy), 0.4, UPPER + FORE - 0.01)
+    const lift = Math.atan2(dy, reach.value) + Math.acos(clamp((UPPER ** 2 + d ** 2 - FORE ** 2) / (2 * UPPER * d), -1, 1))
     const bend = Math.acos(clamp((UPPER ** 2 + FORE ** 2 - d ** 2) / (2 * UPPER * FORE), -1, 1)) - Math.PI
-    base.rotation.y = theta
+    base.rotation.y = theta.value
     shoulder.rotation.z = lift
     elbow.rotation.z = bend
     wrist.rotation.z = -lift - bend
-    fingers[0].position.set(-0.2 - grip * 0.12, -0.57, 0)
-    fingers[1].position.set(0.2 + grip * 0.12, -0.57, 0)
+    // The hand turns back as the base turns, so objects keep square to the belt and the cart.
+    hand.rotation.y = Math.PI / 2 - theta.value
+    fingers[0].position.set(-gap - 0.035, -0.58, 0)
+    fingers[1].position.set(gap + 0.035, -0.58, 0)
   }
 
   function update(dt: number, input: Input, auto: boolean) {
     moveBelt(dt)
-    moveCart(dt)
+    moveCarts(dt)
     if (auto) autopilot(dt)
     else {
-      theta = clamp(theta - input.turn * dt * 1.3, -Math.PI, Math.PI)
-      reach = clamp(reach + input.drive * dt * 1.6, 1.3, 3.7)
-      height = clamp(height + input.lift * dt * 1.6, 0.5, 2.4)
+      theta.run(-input.turn, dt, -Math.PI, Math.PI)
+      height.run(input.lift, dt, 0.27, 2.4)
+      const stretch = Math.sqrt((UPPER + FORE - 0.05) ** 2 - (height.value + HAND - SHOULDER) ** 2)
+      reach.run(input.drive, dt, 1.3, Math.min(3.7, stretch))
       if (input.act) { if (held) release(); else grab() }
     }
-    grip = toward(grip, held ? 0.45 : 1, dt * 5)
+    pause = Math.max(0, pause - dt)
+    gap = toward(gap, held ? held.half : height.value < 1.35 ? 0.36 : 0.45, dt * 0.7)
     const at = tip()
     for (const item of items) {
-      if (item.state === 'held') item.mesh.position.set(at.x, at.y - HANG, at.z)
-      if (item.state === 'loose') item.mesh.position.y = Math.max(0.25, item.mesh.position.y - dt * 5)
+      const p = item.mesh.position
+      item.off.multiplyScalar(Math.exp(-dt * 14))
+      if (item.state === 'held') p.copy(at).add(item.off).setY(at.y - HANG + item.off.y)
+      else if (item.state === 'cart') p.copy(item.rest).add(item.off)
+      else if (item.state === 'loose') {
+        item.fall += dt * 14
+        const floor = onBelt(p) ? BELT.top : 0.25
+        p.y -= item.fall * dt
+        if (p.y < floor) { p.y = floor; item.fall = 0 }
+      }
     }
     pose()
   }
-  for (let i = 0; i < 260; i++) moveBelt(1 / 60)
+  for (let x = BELT.end - 0.4; x > BELT.start; x -= BELT.gap) {
+    spawn(x)
+    sinceSpawn = x - BELT.start
+  }
   pose()
 
   return {
     root, background: 0xe7e9e7, center: [0.9, 0.55, 0], view: [15.9, 10.8], update,
+    gaze: () => ({ x: 0, z: 0, yaw: theta.value }),
     metrics: (auto) => [
       { id: 'sorted', value: sorted },
       { id: 'load', value: inCart().length, of: SLOTS.length },
-      { id: 'angle', value: (theta * 180) / Math.PI, unit: '°' },
-      { id: 'reach', value: reach, unit: ' m' },
-      { id: 'status', value: !auto ? 'manual' : dumping >= 0 ? 'emptying' : held ? 'placing' : 'picking' },
+      { id: 'angle', value: (theta.value * 180) / Math.PI, unit: '°' },
+      { id: 'reach', value: reach.value, unit: ' m' },
+      { id: 'status', value: !auto ? 'manual' : swapping >= 0 ? 'swapping' : held ? 'placing' : 'picking' },
     ],
   }
 }
