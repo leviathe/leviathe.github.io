@@ -107,6 +107,7 @@ export function Contact({ c, paused }: { c: Content; paused: boolean }) {
           <p className="contact-links">
             <a href={links.linkedin}>{c.contact.linkedin}</a>
             <a href={links.github}>{c.contact.github}</a>
+            <a href={c.cv.file} download rel="nofollow">{c.cv.label}</a>
           </p>
         </div>
         <Screen draw={eyes} paused={paused && !visited} />

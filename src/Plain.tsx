@@ -15,6 +15,7 @@ export default function Plain({ lang }: { lang: Lang }) {
           <p className="detail">{c.hero.detail}</p>
           <p className="actions">
             <a className="button" href={links.linkedin}>{c.hero.linkedin}</a>
+            <a className="button second" href={c.cv.file} download rel="nofollow">{c.cv.label}</a>
             <a href={links.github}>GitHub</a>
             <a href={paths[other]} lang={other} hrefLang={other}>{other === 'fr' ? 'Français' : 'English'}</a>
           </p>

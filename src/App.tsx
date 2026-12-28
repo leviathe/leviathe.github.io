@@ -62,6 +62,7 @@ export default function App() {
             </div>
             <p className="actions">
               <a className="button" href={links.linkedin}>{c.hero.linkedin}</a>
+              <a className="button second" href={c.cv.file} download rel="nofollow">{c.cv.label}</a>
               <a href="#projects">{c.hero.projects}</a>
               <a href={links.github}>GitHub</a>
             </p>
