@@ -158,7 +158,7 @@ const en = {
     heading: 'People who trusted me with their computers',
     items: [
       { id: 'aubay', period: '2026', role: 'Final-year internship in AI', company: 'Aubay', description: 'I weighed corals without touching them: an image segmentation pipeline estimated their weight, and a model predicted their health from factors such as shading.', tools: 'PyTorch, Transformers, Hugging Face' },
-      { id: 'papernest', period: '2024 to 2025', role: 'QA engineer', company: 'Papernest', description: 'I broke things before users could. End-to-end and regression tests kept legacy applications stable through upgrades and migrations.', tools: 'Cypress, Playwright, TypeScript' },
+      { id: 'papernest', period: '2024 to 2025', role: 'QA engineering internship', company: 'Papernest', description: 'I broke things before users could. End-to-end and regression tests kept legacy applications stable through upgrades and migrations.', tools: 'Cypress, Playwright, TypeScript' },
       { id: 'epita', period: '2023 to 2024', role: 'Computer lab teaching assistant', company: 'EPITA', description: 'I explained pointers to the students in the years below: C and Rust classes, lab sessions, course material and the exercises to go with them.', tools: 'C, Rust, LaTeX' },
     ],
   },
@@ -307,7 +307,7 @@ const fr: Content = {
     heading: 'Ceux qui m’ont confié leurs ordinateurs',
     items: [
       { id: 'aubay', period: '2026', role: 'Stage de fin d’études en IA', company: 'Aubay', description: 'J’ai pesé des coraux sans les toucher\u00a0: un pipeline de segmentation d’images estimait leur poids, et un modèle prédisait leur santé selon des facteurs comme l’ombrage.', tools: 'PyTorch, Transformers, Hugging Face' },
-      { id: 'papernest', period: '2024 à 2025', role: 'Ingénieur QA', company: 'Papernest', description: 'J’ai cassé les choses avant les utilisateurs. Des tests de bout en bout et de régression ont gardé des applications historiques stables pendant les migrations.', tools: 'Cypress, Playwright, TypeScript' },
+      { id: 'papernest', period: '2024 à 2025', role: 'Stage d’ingénieur QA', company: 'Papernest', description: 'J’ai cassé les choses avant les utilisateurs. Des tests de bout en bout et de régression ont gardé des applications historiques stables pendant les migrations.', tools: 'Cypress, Playwright, TypeScript' },
       { id: 'epita', period: '2023 à 2024', role: 'Assistant salle machine (ASM)', company: 'EPITA', description: 'J’ai expliqué les pointeurs aux promotions suivantes\u00a0: cours de C et de Rust, TP, supports de cours et préparation des exercices.', tools: 'C, Rust, LaTeX' },
     ],
   },
